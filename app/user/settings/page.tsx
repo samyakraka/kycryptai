@@ -15,7 +15,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bell, Lock, User, Smartphone, Mail, Shield, Upload, Camera } from "lucide-react";
+import {
+  Bell,
+  Lock,
+  User,
+  Smartphone,
+  Mail,
+  Shield,
+  Upload,
+  Camera,
+} from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { doc, updateDoc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -40,7 +49,7 @@ export default function UserSettingsPage() {
   const { user, userData } = useAuth();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [profileForm, setProfileForm] = useState({
@@ -74,9 +83,9 @@ export default function UserSettingsPage() {
   }, [user]);
 
   const handleInputChange = (field: string, value: string) => {
-    setProfileForm(prev => ({
+    setProfileForm((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -90,7 +99,7 @@ export default function UserSettingsPage() {
         ...profileForm,
         updatedAt: new Date(),
       });
-      
+
       toast({
         title: "Profile Updated",
         description: "Your profile has been successfully updated.",
@@ -112,11 +121,13 @@ export default function UserSettingsPage() {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = () => resolve(reader.result as string);
-      reader.onerror = error => reject(error);
+      reader.onerror = (error) => reject(error);
     });
   };
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (!file || !user) return;
 
@@ -131,7 +142,7 @@ export default function UserSettingsPage() {
     }
 
     // Check file type
-    if (!file.type.startsWith('image/')) {
+    if (!file.type.startsWith("image/")) {
       toast({
         title: "Invalid file type",
         description: "Please select a valid image file.",
@@ -144,7 +155,7 @@ export default function UserSettingsPage() {
     try {
       const base64 = await convertToBase64(file);
       const userDocRef = doc(db, "users", user.uid);
-      
+
       await updateDoc(userDocRef, {
         profileImage: base64,
         updatedAt: new Date(),
@@ -217,26 +228,31 @@ export default function UserSettingsPage() {
                 <CardHeader>
                   <CardTitle>Personal Information</CardTitle>
                   <CardDescription>
-                    Update your personal details (changes are saved in real-time)
+                    Update your personal details (changes are saved in
+                    real-time)
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName">First Name</Label>
-                      <Input 
-                        id="firstName" 
+                      <Input
+                        id="firstName"
                         value={profileForm.firstName}
-                        onChange={(e) => handleInputChange("firstName", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("firstName", e.target.value)
+                        }
                         placeholder="Enter your first name"
                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="lastName">Last Name</Label>
-                      <Input 
-                        id="lastName" 
+                      <Input
+                        id="lastName"
                         value={profileForm.lastName}
-                        onChange={(e) => handleInputChange("lastName", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("lastName", e.target.value)
+                        }
                         placeholder="Enter your last name"
                       />
                     </div>
@@ -260,7 +276,9 @@ export default function UserSettingsPage() {
                       id="phone"
                       type="tel"
                       value={profileForm.phoneNumber}
-                      onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("phoneNumber", e.target.value)
+                      }
                       placeholder="+91 9876543210"
                     />
                   </div>
@@ -269,7 +287,9 @@ export default function UserSettingsPage() {
                     <Input
                       id="address"
                       value={profileForm.address}
-                      onChange={(e) => handleInputChange("address", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("address", e.target.value)
+                      }
                       placeholder="Enter your address"
                     />
                   </div>
@@ -279,10 +299,12 @@ export default function UserSettingsPage() {
                       id="dateOfBirth"
                       type="date"
                       value={profileForm.dateOfBirth}
-                      onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("dateOfBirth", e.target.value)
+                      }
                     />
                   </div>
-                  <Button 
+                  <Button
                     onClick={handleSaveProfile}
                     disabled={loading}
                     className="bg-primary hover:bg-primary/90"
@@ -321,8 +343,8 @@ export default function UserSettingsPage() {
                         onChange={handleImageUpload}
                         className="hidden"
                       />
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         onClick={triggerFileInput}
                         disabled={loading}
                         className="gap-2"

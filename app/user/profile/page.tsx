@@ -124,8 +124,11 @@ export default function UserProfilePage() {
             <div className="flex items-start gap-6">
               <div className="relative group">
                 <Avatar className="h-24 w-24 border-2 border-primary">
-                  <AvatarImage 
-                    src={userData?.profileImage || "/placeholder.svg?height=96&width=96"} 
+                  <AvatarImage
+                    src={
+                      userData?.profileImage ||
+                      "/placeholder.svg?height=96&width=96"
+                    }
                     alt="Profile picture"
                   />
                   <AvatarFallback className="text-2xl">
