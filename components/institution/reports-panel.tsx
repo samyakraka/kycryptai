@@ -1,19 +1,36 @@
+"use client"
+
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { FileDown, FileText } from "lucide-react"
-
-const reports = [
-  { id: 1, name: "Monthly Report", date: "Feb 2025", format: "PDF" },
-  { id: 2, name: "Usage Analytics", date: "Feb 2025", format: "CSV" },
-  { id: 3, name: "Fraud Detection", date: "Jan 2025", format: "PDF" },
-]
+import { useAuth } from "@/hooks/use-auth"
+import { useEffect, useState } from "react"
+import { db } from "@/lib/firebase"
+import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore"
 
 export function ReportsPanel() {
+  const { user } = useAuth() as any
+  const [reports, setReports] = useState<any[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    const ref = collection(doc(db, "institutions", user.uid), "reports")
+    const q = query(ref, orderBy("createdAt", "desc"))
+    const unsub = onSnapshot(q, (snap) => {
+      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      setReports(rows)
+    })
+    return () => unsub()
+  }, [user])
+
   return (
     <Card className="p-6 bg-card border-border/50">
       <h2 className="text-xl font-semibold mb-4">Reports</h2>
 
       <div className="space-y-3">
+        {reports.length === 0 && (
+          <div className="text-sm text-muted-foreground">No reports yet.</div>
+        )}
         {reports.map((report) => (
           <div
             key={report.id}
@@ -24,9 +41,9 @@ export function ReportsPanel() {
                 <FileText className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="font-medium text-sm">{report.name}</p>
+                <p className="font-medium text-sm">{report.name || "Untitled"}</p>
                 <p className="text-xs text-muted-foreground">
-                  {report.date} • {report.format}
+                  {(report.createdAt?.toDate?.() || report.createdAt || "").toString().slice(0, 21)} • {report.format || ""}
                 </p>
               </div>
             </div>

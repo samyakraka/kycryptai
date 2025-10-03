@@ -4,23 +4,53 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { CheckCircle, Building2, Globe, Linkedin } from "lucide-react"
 import { useAuth } from "@/hooks/use-auth"
+import { useEffect, useMemo, useState } from "react"
+import { db } from "@/lib/firebase"
+import { doc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore"
 
 export function CompanyValidationCard() {
-  const { userData, loading } = useAuth()
+  const { user } = useAuth() as any
+  const [inst, setInst] = useState<any | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  const companyId = (userData?.companyId || userData?.instituteId) as string | undefined
-  const gstNumber = userData?.gstNumber as string | undefined
-  const linkedinUrl = userData?.linkedinUrl as string | undefined
-  const companyWebsite = userData?.companyWebsite as string | undefined
+  useEffect(() => {
+    if (!user) return
+    const ref = doc(db, "institutions", user.uid)
+    const unsub = onSnapshot(ref, (snap) => {
+      setInst(snap.data() || null)
+      setLoading(false)
+    })
+    return () => unsub()
+  }, [user])
 
-  const validationItems = [
-    { label: "Company ID", value: companyId, icon: Building2 },
-    { label: "GST Number", value: gstNumber, icon: Building2 },
-    { label: "LinkedIn Profile", value: linkedinUrl, icon: Linkedin },
-    { label: "Company Website", value: companyWebsite, icon: Globe },
-  ].filter((item) => item.value !== undefined)
+  const companyId = (inst?.companyId || inst?.instituteId) as string | undefined
+  const gstNumber = inst?.gstNumber as string | undefined
+  const linkedinUrl = inst?.linkedinUrl as string | undefined
+  const companyWebsite = inst?.companyWebsite as string | undefined
 
-  const overallVerified = validationItems.length > 0 && validationItems.every((i) => Boolean(i.value))
+  const ver = inst?.verifications || {}
+
+  const items = [
+    { key: "companyId", label: "Company ID", value: companyId, icon: Building2, verified: !!ver.companyId },
+    { key: "gstNumber", label: "GST Number", value: gstNumber, icon: Building2, verified: !!ver.gstNumber },
+    { key: "linkedinUrl", label: "LinkedIn Profile", value: linkedinUrl, icon: Linkedin, verified: !!ver.linkedinUrl },
+    { key: "companyWebsite", label: "Company Website", value: companyWebsite, icon: Globe, verified: !!ver.companyWebsite },
+  ]
+
+  const overallVerified = useMemo(() => {
+    const subset = items.filter((i) => i.value != null)
+    return subset.length > 0 && subset.every((i) => i.verified)
+  }, [items])
+
+  const handleVerify = async (key: string) => {
+    if (!user) return
+    const ref = doc(db, "institutions", user.uid)
+    await setDoc(
+      ref,
+      { verifications: { ...(inst?.verifications || {}), [key]: true, updatedAt: serverTimestamp() }, updatedAt: serverTimestamp() },
+      { merge: true }
+    )
+  }
 
   return (
     <Card className="p-6 bg-card border-border/50">
@@ -35,12 +65,12 @@ export function CompanyValidationCard() {
       <div className="space-y-4">
         {loading ? (
           <div className="text-sm text-muted-foreground">Loading company details…</div>
-        ) : validationItems.length === 0 ? (
+        ) : items.filter((i) => i.value != null).length === 0 ? (
           <div className="text-sm text-muted-foreground">No company details found for this account.</div>
         ) : (
-          validationItems.map((item, index) => {
+          items.filter((i) => i.value != null).map((item, index) => {
             const Icon = item.icon
-            const isPresent = Boolean(item.value)
+            const isVerified = Boolean(item.verified)
             return (
               <div
                 key={index}
@@ -55,9 +85,16 @@ export function CompanyValidationCard() {
                     <p className="text-sm text-muted-foreground break-all">{item.value}</p>
                   </div>
                 </div>
-                <Badge variant="secondary" className={isPresent ? "bg-success/10 text-success" : "bg-yellow-500/10 text-yellow-500"}>
-                  {isPresent ? "Verified" : "Missing"}
-                </Badge>
+                {isVerified ? (
+                  <Badge variant="secondary" className="bg-success/10 text-success">Verified</Badge>
+                ) : (
+                  <button
+                    onClick={() => handleVerify(item.key)}
+                    className="px-3 py-1 rounded-md border border-border text-sm hover:bg-secondary"
+                  >
+                    Verify
+                  </button>
+                )}
               </div>
             )
           })

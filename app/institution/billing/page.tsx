@@ -1,3 +1,5 @@
+"use client"
+
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
@@ -16,8 +18,26 @@ import {
   TrendingUp,
   Calendar,
 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect, useMemo, useState } from "react";
+import { db } from "@/lib/firebase";
+import { doc, onSnapshot } from "firebase/firestore";
 
 export default function InstitutionBillingPage() {
+  const { user } = useAuth() as any;
+  const [billing, setBilling] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    const ref = doc(db, "institutions", user.uid);
+    const unsub = onSnapshot(ref, (snap) => {
+      setBilling(snap.data()?.billing || null);
+    });
+    return () => unsub();
+  }, [user]);
+
+  const history = useMemo(() => Array.isArray(billing?.history) ? billing!.history : [], [billing]);
+
   return (
     <ProtectedRoute requiredUserType="institution">
       <DashboardLayout userType="institution">
@@ -46,9 +66,9 @@ export default function InstitutionBillingPage() {
                 <DollarSign className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">$1,247.50</div>
+                <div className="text-3xl font-bold">{billing?.currentBalance != null ? `$${billing.currentBalance}` : "—"}</div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Due on Feb 1, 2025
+                  {billing?.dueDate ? `Due on ${new Date(billing.dueDate?.toDate?.() || billing.dueDate).toDateString()}` : "No upcoming due date"}
                 </p>
               </CardContent>
             </Card>
@@ -61,10 +81,8 @@ export default function InstitutionBillingPage() {
                 <TrendingUp className="h-4 w-4 text-green-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">2,847</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Verifications processed
-                </p>
+                <div className="text-3xl font-bold">{billing?.thisMonth?.verifications ?? 0}</div>
+                <p className="text-xs text-muted-foreground mt-1">Verifications processed</p>
               </CardContent>
             </Card>
 
@@ -76,10 +94,8 @@ export default function InstitutionBillingPage() {
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">$0.44</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Average this month
-                </p>
+                <div className="text-3xl font-bold">{billing?.thisMonth?.costPerVerification != null ? `$${billing.thisMonth.costPerVerification}` : "—"}</div>
+                <p className="text-xs text-muted-foreground mt-1">Average this month</p>
               </CardContent>
             </Card>
           </div>
@@ -88,16 +104,14 @@ export default function InstitutionBillingPage() {
             <CardHeader>
               <CardTitle>Current Plan</CardTitle>
               <CardDescription>
-                You are on the Pay-as-you-go plan
+                {billing?.plan?.name ? `You are on the ${billing.plan.name} plan` : "No plan set"}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between p-4 border border-border rounded-lg">
                 <div>
-                  <p className="font-medium text-lg">Pay-as-you-go</p>
-                  <p className="text-sm text-muted-foreground">
-                    $0.50 per verification
-                  </p>
+                  <p className="font-medium text-lg">{billing?.plan?.name ?? "—"}</p>
+                  <p className="text-sm text-muted-foreground">{billing?.plan?.pricePerVerification != null ? `$${billing.plan.pricePerVerification} per verification` : "—"}</p>
                 </div>
                 <Badge className="bg-primary/10 text-primary border-primary/20">
                   Current Plan
@@ -147,32 +161,10 @@ export default function InstitutionBillingPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {[
-                  {
-                    date: "Jan 1, 2025",
-                    amount: "$1,247.50",
-                    status: "Paid",
-                    verifications: 2847,
-                  },
-                  {
-                    date: "Dec 1, 2024",
-                    amount: "$1,089.00",
-                    status: "Paid",
-                    verifications: 2489,
-                  },
-                  {
-                    date: "Nov 1, 2024",
-                    amount: "$956.50",
-                    status: "Paid",
-                    verifications: 2187,
-                  },
-                  {
-                    date: "Oct 1, 2024",
-                    amount: "$1,134.00",
-                    status: "Paid",
-                    verifications: 2592,
-                  },
-                ].map((invoice, i) => (
+                {history.length === 0 && (
+                  <div className="text-sm text-muted-foreground">No invoices yet.</div>
+                )}
+                {history.map((invoice: any, i: number) => (
                   <div
                     key={i}
                     className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-accent/5 transition-colors"
@@ -182,7 +174,7 @@ export default function InstitutionBillingPage() {
                         <Calendar className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <p className="font-medium">{invoice.date}</p>
+                        <p className="font-medium">{(invoice.date?.toDate?.() || invoice.date || "").toString().slice(0, 21)}</p>
                         <p className="text-sm text-muted-foreground">
                           {invoice.verifications} verifications
                         </p>
@@ -190,12 +182,12 @@ export default function InstitutionBillingPage() {
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <p className="font-medium">{invoice.amount}</p>
+                        <p className="font-medium">{invoice.amount != null ? `$${invoice.amount}` : "—"}</p>
                         <Badge
                           variant="outline"
                           className="bg-green-500/10 text-green-500 border-green-500/20"
                         >
-                          {invoice.status}
+                          {invoice.status || "Paid"}
                         </Badge>
                       </div>
                       <Button variant="ghost" size="sm">
@@ -220,10 +212,8 @@ export default function InstitutionBillingPage() {
                     <CreditCard className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <p className="font-medium">•••• •••• •••• 4242</p>
-                    <p className="text-sm text-muted-foreground">
-                      Expires 12/2026
-                    </p>
+                    <p className="font-medium">{billing?.paymentMethod?.masked ?? "No card on file"}</p>
+                    <p className="text-sm text-muted-foreground">{billing?.paymentMethod?.expires ?? "—"}</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -231,7 +221,7 @@ export default function InstitutionBillingPage() {
                     variant="outline"
                     className="bg-primary/10 text-primary border-primary/20"
                   >
-                    Default
+                    {billing?.paymentMethod ? "Default" : "—"}
                   </Badge>
                   <Button variant="ghost" size="sm">
                     Edit

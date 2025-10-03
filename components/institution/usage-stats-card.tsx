@@ -2,32 +2,57 @@
 
 import { Card } from "@/components/ui/card"
 import { FileText, CreditCard, TrendingUp } from "lucide-react"
-import { useEffect, useState } from "react"
-
-const stats = [
-  { label: "Aadhaar Verifications", value: 1247, icon: FileText, color: "text-primary" },
-  { label: "PAN Verifications", value: 892, icon: FileText, color: "text-success" },
-  { label: "Utility Bill Checks", value: 634, icon: FileText, color: "text-warning" },
-]
+import { useEffect, useMemo, useState } from "react"
+import { useAuth } from "@/hooks/use-auth"
+import { db } from "@/lib/firebase"
+import { doc, onSnapshot } from "firebase/firestore"
 
 export function UsageStatsCard() {
-  const [animatedValues, setAnimatedValues] = useState(stats.map(() => 0))
+  const { user } = useAuth() as any
+  const [stats, setStats] = useState<any[]>([])
+  const [animatedValues, setAnimatedValues] = useState<number[]>([])
 
   useEffect(() => {
+    if (!user) return
+    const ref = doc(db, "institutions", user.uid)
+    const unsub = onSnapshot(ref, (snap) => {
+      const data = snap.data() || {}
+      const usage = Array.isArray(data?.usageStats) ? data.usageStats : []
+      // Expected shape: [{ label, value, icon? , color? }]
+      setStats(
+        usage.map((u: any) => ({
+          label: u.label || "Stat",
+          value: Number(u.value || 0),
+          icon: FileText,
+          color: u.color || "text-primary",
+        }))
+      )
+      setAnimatedValues(usage.map((u: any) => 0))
+    })
+    return () => unsub()
+  }, [user])
+
+  // counters animation
+  useEffect(() => {
+    const timers: any[] = []
     stats.forEach((stat, index) => {
-      const increment = Math.ceil(stat.value / 50)
-      const timer = setInterval(() => {
+      const increment = Math.max(1, Math.ceil((Number(stat.value) || 0) / 50))
+      const t = setInterval(() => {
         setAnimatedValues((prev) => {
-          const newValues = [...prev]
-          if (newValues[index] < stat.value) {
-            newValues[index] = Math.min(newValues[index] + increment, stat.value)
+          const next = [...prev]
+          const target = Number(stat.value) || 0
+          if ((next[index] || 0) < target) {
+            next[index] = Math.min((next[index] || 0) + increment, target)
           }
-          return newValues
+          return next
         })
       }, 30)
-      return () => clearInterval(timer)
+      timers.push(t)
     })
-  }, [])
+    return () => timers.forEach(clearInterval)
+  }, [stats])
+
+  const maxVal = useMemo(() => Math.max(1, ...stats.map((s: any) => Number(s.value) || 0)), [stats])
 
   return (
     <Card className="p-6 bg-card border-border/50">
@@ -37,6 +62,9 @@ export function UsageStatsCard() {
       </div>
 
       <div className="space-y-4">
+        {stats.length === 0 && (
+          <div className="text-sm text-muted-foreground">No usage yet.</div>
+        )}
         {stats.map((stat, index) => {
           const Icon = stat.icon
           return (
@@ -57,7 +85,7 @@ export function UsageStatsCard() {
                         ? "bg-success"
                         : "bg-warning"
                   }`}
-                  style={{ width: `${(animatedValues[index] / Math.max(...stats.map((s) => s.value))) * 100}%` }}
+                  style={{ width: `${(animatedValues[index] / maxVal) * 100}%` }}
                 />
               </div>
             </div>
