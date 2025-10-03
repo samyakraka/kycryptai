@@ -1,9 +1,16 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ProtectedRoute } from "@/components/protected-route";
+import { EditProfileDialog } from "@/components/user/edit-profile-dialog";
+import { useAuth } from "@/hooks/use-auth";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import {
   User,
   Mail,
@@ -14,11 +21,92 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
-  Edit,
   Camera,
+  Loader2,
 } from "lucide-react";
 
+interface UserData {
+  email?: string;
+  phoneNumber?: string;
+  firstName?: string;
+  lastName?: string;
+  address?: string;
+  dateOfBirth?: string;
+  profileImage?: string;
+  userType?: string;
+  isAdmin?: boolean;
+  createdAt?: any;
+  updatedAt?: any;
+}
+
 export default function UserProfilePage() {
+  const { user, userData: authUserData, loading: authLoading } = useAuth();
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Set up real-time listener for user data
+  useEffect(() => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+
+    const userRef = doc(db, "users", user.uid);
+    const unsubscribe = onSnapshot(
+      userRef,
+      (doc) => {
+        if (doc.exists()) {
+          setUserData(doc.data() as UserData);
+        } else {
+          setUserData(null);
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error("Error fetching user data:", error);
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Show loading state
+  if (authLoading || loading) {
+    return (
+      <ProtectedRoute requiredUserType="user">
+        <DashboardLayout userType="user">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <Loader2 className="h-8 w-8 animate-spin" />
+          </div>
+        </DashboardLayout>
+      </ProtectedRoute>
+    );
+  }
+
+  // Get display name
+  const getDisplayName = () => {
+    if (userData?.firstName && userData?.lastName) {
+      return `${userData.firstName} ${userData.lastName}`;
+    } else if (userData?.firstName) {
+      return userData.firstName;
+    } else if (userData?.lastName) {
+      return userData.lastName;
+    }
+    return userData?.email?.split("@")[0] || "User";
+  };
+
+  // Get initials for avatar
+  const getInitials = () => {
+    const name = getDisplayName();
+    return name
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   return (
     <ProtectedRoute requiredUserType="user">
       <DashboardLayout userType="user">
@@ -36,8 +124,13 @@ export default function UserProfilePage() {
             <div className="flex items-start gap-6">
               <div className="relative group">
                 <Avatar className="h-24 w-24 border-2 border-primary">
-                  <AvatarImage src="/placeholder.svg?height=96&width=96" />
-                  <AvatarFallback className="text-2xl">JD</AvatarFallback>
+                  <AvatarImage 
+                    src={userData?.profileImage || "/placeholder.svg?height=96&width=96"} 
+                    alt="Profile picture"
+                  />
+                  <AvatarFallback className="text-2xl">
+                    {getInitials()}
+                  </AvatarFallback>
                 </Avatar>
                 <button className="absolute inset-0 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Camera className="h-6 w-6 text-white" />
@@ -47,25 +140,28 @@ export default function UserProfilePage() {
               <div className="flex-1">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h2 className="text-2xl font-bold">John Doe</h2>
+                    <h2 className="text-2xl font-bold">{getDisplayName()}</h2>
                     <p className="text-muted-foreground">
-                      john.doe@example.com
+                      {userData?.email || "No email provided"}
                     </p>
                   </div>
-                  <Button variant="outline" size="sm">
-                    <Edit className="h-4 w-4 mr-2" />
-                    Edit Profile
-                  </Button>
+                  <EditProfileDialog />
                 </div>
 
                 <div className="flex items-center gap-4 mt-4">
                   <Badge className="bg-green-500/10 text-green-500 border-green-500/20">
                     <CheckCircle2 className="h-3 w-3 mr-1" />
-                    Verified
+                    {userData?.email ? "Verified" : "Unverified"}
                   </Badge>
+                  {userData?.isAdmin && (
+                    <Badge variant="outline">
+                      <Shield className="h-3 w-3 mr-1" />
+                      Admin User
+                    </Badge>
+                  )}
                   <Badge variant="outline">
                     <Shield className="h-3 w-3 mr-1" />
-                    Premium User
+                    {userData?.userType === "user" ? "Standard User" : "User"}
                   </Badge>
                 </div>
               </div>
@@ -85,13 +181,19 @@ export default function UserProfilePage() {
                   <Mail className="h-5 w-5 text-muted-foreground mt-0.5" />
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">Email</p>
-                    <p className="font-medium">john.doe@example.com</p>
+                    <p className="font-medium">
+                      {userData?.email || "No email provided"}
+                    </p>
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-green-500 border-green-500/20"
+                    className={
+                      userData?.email
+                        ? "text-green-500 border-green-500/20"
+                        : "text-yellow-500 border-yellow-500/20"
+                    }
                   >
-                    Verified
+                    {userData?.email ? "Verified" : "Not Set"}
                   </Badge>
                 </div>
 
@@ -99,13 +201,19 @@ export default function UserProfilePage() {
                   <Phone className="h-5 w-5 text-muted-foreground mt-0.5" />
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">Phone</p>
-                    <p className="font-medium">+1 (555) 123-4567</p>
+                    <p className="font-medium">
+                      {userData?.phoneNumber || "No phone number provided"}
+                    </p>
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-green-500 border-green-500/20"
+                    className={
+                      userData?.phoneNumber
+                        ? "text-green-500 border-green-500/20"
+                        : "text-yellow-500 border-yellow-500/20"
+                    }
                   >
-                    Verified
+                    {userData?.phoneNumber ? "Verified" : "Not Set"}
                   </Badge>
                 </div>
 
@@ -114,9 +222,17 @@ export default function UserProfilePage() {
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">Address</p>
                     <p className="font-medium">
-                      123 Main St, San Francisco, CA 94102
+                      {userData?.address || "No address provided"}
                     </p>
                   </div>
+                  {!userData?.address && (
+                    <Badge
+                      variant="outline"
+                      className="text-yellow-500 border-yellow-500/20"
+                    >
+                      Not Set
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/50">
@@ -125,8 +241,27 @@ export default function UserProfilePage() {
                     <p className="text-sm text-muted-foreground">
                       Date of Birth
                     </p>
-                    <p className="font-medium">January 15, 1990</p>
+                    <p className="font-medium">
+                      {userData?.dateOfBirth
+                        ? new Date(userData.dateOfBirth).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            }
+                          )
+                        : "No date of birth provided"}
+                    </p>
                   </div>
+                  {!userData?.dateOfBirth && (
+                    <Badge
+                      variant="outline"
+                      className="text-yellow-500 border-yellow-500/20"
+                    >
+                      Not Set
+                    </Badge>
+                  )}
                 </div>
               </div>
             </Card>
@@ -217,25 +352,48 @@ export default function UserProfilePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
                 <p className="text-sm text-muted-foreground">
-                  Documents Uploaded
+                  Profile Completion
                 </p>
-                <p className="text-2xl font-bold mt-1">12</p>
+                <p className="text-2xl font-bold mt-1">
+                  {(() => {
+                    const fields = [
+                      userData?.email,
+                      userData?.phoneNumber,
+                      userData?.firstName,
+                      userData?.lastName,
+                      userData?.address,
+                      userData?.dateOfBirth,
+                    ];
+                    const completedFields = fields.filter(Boolean).length;
+                    return Math.round((completedFields / fields.length) * 100);
+                  })()}
+                  %
+                </p>
               </div>
               <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                <p className="text-sm text-muted-foreground">
-                  Verified Documents
+                <p className="text-sm text-muted-foreground">Account Status</p>
+                <p className="text-sm font-bold mt-1 text-green-500">
+                  {userData?.email ? "Active" : "Incomplete"}
                 </p>
-                <p className="text-2xl font-bold mt-1 text-green-500">10</p>
               </div>
               <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                <p className="text-sm text-muted-foreground">Pending Review</p>
-                <p className="text-2xl font-bold mt-1 text-yellow-500">2</p>
+                <p className="text-sm text-muted-foreground">User Type</p>
+                <p className="text-sm font-bold mt-1 text-yellow-500">
+                  {userData?.isAdmin ? "Admin" : "Standard"}
+                </p>
               </div>
               <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                <p className="text-sm text-muted-foreground">
-                  Confidence Score
+                <p className="text-sm text-muted-foreground">Member Since</p>
+                <p className="text-sm font-bold mt-1 text-blue-500">
+                  {userData?.createdAt
+                    ? new Date(
+                        userData.createdAt.seconds * 1000
+                      ).toLocaleDateString("en-US", {
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "Unknown"}
                 </p>
-                <p className="text-2xl font-bold mt-1 text-blue-500">98%</p>
               </div>
             </div>
           </Card>

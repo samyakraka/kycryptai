@@ -17,6 +17,11 @@ Stores user data for individual users.
 {
   email: string; // User's email address
   phoneNumber: string; // User's phone number (+91 format)
+  firstName?: string; // User's first name (optional)
+  lastName?: string; // User's last name (optional)
+  address?: string; // User's address (optional)
+  dateOfBirth?: string; // User's date of birth in YYYY-MM-DD format (optional)
+  profileImage?: string; // Base64 encoded profile image (optional, max 1MB)
   userType: "user"; // Fixed value to identify user type
   isAdmin: boolean; // Whether user has admin privileges (optional, defaults to false)
   createdAt: Timestamp; // Account creation timestamp
@@ -30,6 +35,11 @@ Stores user data for individual users.
 {
   "email": "john.doe@example.com",
   "phoneNumber": "+91 9876543210",
+  "firstName": "John",
+  "lastName": "Doe",
+  "address": "123 Main Street, Mumbai, Maharashtra, India",
+  "dateOfBirth": "1990-01-15",
+  "profileImage": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD...",
   "userType": "user",
   "isAdmin": false,
   "createdAt": "2024-01-01T00:00:00Z",

@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
@@ -12,9 +15,176 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bell, Lock, User, Smartphone, Mail, Shield } from "lucide-react";
+import { Bell, Lock, User, Smartphone, Mail, Shield, Upload, Camera } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { doc, updateDoc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
+
+interface UserProfile {
+  email: string;
+  phoneNumber: string;
+  firstName?: string;
+  lastName?: string;
+  address?: string;
+  dateOfBirth?: string;
+  profileImage?: string;
+  userType: "user";
+  isAdmin: boolean;
+  createdAt: any;
+  updatedAt: any;
+}
 
 export default function UserSettingsPage() {
+  const { user, userData } = useAuth();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    firstName: "",
+    lastName: "",
+    phoneNumber: "",
+    address: "",
+    dateOfBirth: "",
+  });
+
+  // Real-time listener for user data
+  useEffect(() => {
+    if (!user) return;
+
+    const userDocRef = doc(db, "users", user.uid);
+    const unsubscribe = onSnapshot(userDocRef, (doc) => {
+      if (doc.exists()) {
+        const data = doc.data() as UserProfile;
+        setUserProfile(data);
+        setProfileForm({
+          firstName: data.firstName || "",
+          lastName: data.lastName || "",
+          phoneNumber: data.phoneNumber || "",
+          address: data.address || "",
+          dateOfBirth: data.dateOfBirth || "",
+        });
+      }
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  const handleInputChange = (field: string, value: string) => {
+    setProfileForm(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+
+    setLoading(true);
+    try {
+      const userDocRef = doc(db, "users", user.uid);
+      await updateDoc(userDocRef, {
+        ...profileForm,
+        updatedAt: new Date(),
+      });
+      
+      toast({
+        title: "Profile Updated",
+        description: "Your profile has been successfully updated.",
+      });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      toast({
+        title: "Error",
+        description: "Failed to update profile. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const convertToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    // Check file size (1MB = 1024 * 1024 bytes)
+    if (file.size > 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please select an image smaller than 1MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please select a valid image file.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const base64 = await convertToBase64(file);
+      const userDocRef = doc(db, "users", user.uid);
+      
+      await updateDoc(userDocRef, {
+        profileImage: base64,
+        updatedAt: new Date(),
+      });
+
+      toast({
+        title: "Profile Picture Updated",
+        description: "Your profile picture has been successfully updated.",
+      });
+    } catch (error) {
+      console.error("Error uploading image:", error);
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload image. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
+  };
+
+  if (!userProfile) {
+    return (
+      <ProtectedRoute requiredUserType="user">
+        <DashboardLayout userType="user">
+          <div className="flex items-center justify-center h-96">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+              <p className="mt-4 text-muted-foreground">Loading profile...</p>
+            </div>
+          </div>
+        </DashboardLayout>
+      </ProtectedRoute>
+    );
+  }
+
   return (
     <ProtectedRoute requiredUserType="user">
       <DashboardLayout userType="user">
@@ -47,18 +217,28 @@ export default function UserSettingsPage() {
                 <CardHeader>
                   <CardTitle>Personal Information</CardTitle>
                   <CardDescription>
-                    Update your personal details
+                    Update your personal details (changes are saved in real-time)
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName">First Name</Label>
-                      <Input id="firstName" defaultValue="John" />
+                      <Input 
+                        id="firstName" 
+                        value={profileForm.firstName}
+                        onChange={(e) => handleInputChange("firstName", e.target.value)}
+                        placeholder="Enter your first name"
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="lastName">Last Name</Label>
-                      <Input id="lastName" defaultValue="Doe" />
+                      <Input 
+                        id="lastName" 
+                        value={profileForm.lastName}
+                        onChange={(e) => handleInputChange("lastName", e.target.value)}
+                        placeholder="Enter your last name"
+                      />
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -66,19 +246,48 @@ export default function UserSettingsPage() {
                     <Input
                       id="email"
                       type="email"
-                      defaultValue="john.doe@example.com"
+                      value={userProfile.email}
+                      disabled
+                      className="bg-muted"
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Email cannot be changed
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Phone Number</Label>
                     <Input
                       id="phone"
                       type="tel"
-                      defaultValue="+1 (555) 123-4567"
+                      value={profileForm.phoneNumber}
+                      onChange={(e) => handleInputChange("phoneNumber", e.target.value)}
+                      placeholder="+91 9876543210"
                     />
                   </div>
-                  <Button className="bg-primary hover:bg-primary/90">
-                    Save Changes
+                  <div className="space-y-2">
+                    <Label htmlFor="address">Address</Label>
+                    <Input
+                      id="address"
+                      value={profileForm.address}
+                      onChange={(e) => handleInputChange("address", e.target.value)}
+                      placeholder="Enter your address"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                    <Input
+                      id="dateOfBirth"
+                      type="date"
+                      value={profileForm.dateOfBirth}
+                      onChange={(e) => handleInputChange("dateOfBirth", e.target.value)}
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleSaveProfile}
+                    disabled={loading}
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    {loading ? "Saving..." : "Save Changes"}
                   </Button>
                 </CardContent>
               </Card>
@@ -86,17 +295,43 @@ export default function UserSettingsPage() {
               <Card className="border-border bg-card/50 backdrop-blur">
                 <CardHeader>
                   <CardTitle>Profile Picture</CardTitle>
-                  <CardDescription>Update your profile picture</CardDescription>
+                  <CardDescription>
+                    Upload your profile picture (Max 1MB, JPG/PNG/GIF)
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center gap-4">
-                    <div className="h-20 w-20 rounded-full bg-primary/20 flex items-center justify-center">
-                      <User className="h-10 w-10 text-primary" />
+                    <div className="relative h-20 w-20 rounded-full overflow-hidden bg-primary/20 flex items-center justify-center">
+                      {userProfile.profileImage ? (
+                        <Image
+                          src={userProfile.profileImage}
+                          alt="Profile"
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        <User className="h-10 w-10 text-primary" />
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <Button variant="outline">Upload New Picture</Button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                      <Button 
+                        variant="outline" 
+                        onClick={triggerFileInput}
+                        disabled={loading}
+                        className="gap-2"
+                      >
+                        <Camera className="h-4 w-4" />
+                        {loading ? "Uploading..." : "Upload New Picture"}
+                      </Button>
                       <p className="text-sm text-muted-foreground">
-                        JPG, PNG or GIF. Max size 2MB.
+                        JPG, PNG or GIF. Max size 1MB.
                       </p>
                     </div>
                   </div>
