@@ -4,6 +4,7 @@ import { VerificationTracker } from "@/components/user/verification-tracker";
 import { ConfidenceScoreWidget } from "@/components/user/confidence-score-widget";
 import { VerificationHistory } from "@/components/user/verification-history";
 import { ProtectedRoute } from "@/components/protected-route";
+import { AdminDashboardNavigator } from "@/components/admin/admin-dashboard-navigator";
 
 export default function UserDashboardPage() {
   return (
@@ -16,6 +17,9 @@ export default function UserDashboardPage() {
               Manage your documents and verifications
             </p>
           </div>
+
+          {/* Admin Dashboard Navigator - shows navigation buttons for admin users */}
+          <AdminDashboardNavigator />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">

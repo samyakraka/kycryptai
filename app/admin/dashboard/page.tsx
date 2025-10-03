@@ -4,6 +4,7 @@ import { FraudAlertsPanel } from "@/components/admin/fraud-alerts-panel";
 import { UserDataLogs } from "@/components/admin/user-data-logs";
 import { AdminAnalytics } from "@/components/admin/admin-analytics";
 import { ProtectedRoute } from "@/components/protected-route";
+import { AdminDashboardNavigator } from "@/components/admin/admin-dashboard-navigator";
 
 export default function AdminDashboardPage() {
   return (
@@ -16,6 +17,9 @@ export default function AdminDashboardPage() {
               Monitor system-wide activity and fraud detection
             </p>
           </div>
+
+          {/* Admin Dashboard Navigator - shows navigation buttons for admin users */}
+          <AdminDashboardNavigator />
 
           <FraudAlertsPanel />
 

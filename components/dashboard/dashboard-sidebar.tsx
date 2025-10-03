@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Shield,
   User,
@@ -14,11 +14,11 @@ import {
   BarChart3,
   CreditCard,
   FileCheck,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface DashboardSidebarProps {
-  userType: "user" | "institution" | "admin"
+  userType: "user" | "institution" | "admin";
 }
 
 const userNavItems = [
@@ -27,7 +27,7 @@ const userNavItems = [
   { href: "/user/documents", label: "Documents", icon: FileText },
   { href: "/user/history", label: "History", icon: History },
   { href: "/user/settings", label: "Settings", icon: Settings },
-]
+];
 
 const institutionNavItems = [
   { href: "/institution/dashboard", label: "Dashboard", icon: BarChart3 },
@@ -36,7 +36,7 @@ const institutionNavItems = [
   { href: "/institution/billing", label: "Billing", icon: CreditCard },
   { href: "/institution/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/institution/settings", label: "Settings", icon: Settings },
-]
+];
 
 const adminNavItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: BarChart3 },
@@ -45,12 +45,17 @@ const adminNavItems = [
   { href: "/admin/fraud-alerts", label: "Fraud Alerts", icon: AlertTriangle },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
-]
+];
 
 export function DashboardSidebar({ userType }: DashboardSidebarProps) {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
-  const navItems = userType === "user" ? userNavItems : userType === "institution" ? institutionNavItems : adminNavItems
+  const navItems =
+    userType === "user"
+      ? userNavItems
+      : userType === "institution"
+      ? institutionNavItems
+      : adminNavItems;
 
   return (
     <aside className="w-64 border-r border-border bg-card/50 flex flex-col">
@@ -63,8 +68,8 @@ export function DashboardSidebar({ userType }: DashboardSidebarProps) {
 
       <nav className="flex-1 p-4 space-y-1">
         {navItems.map((item) => {
-          const Icon = item.icon
-          const isActive = pathname === item.href
+          const Icon = item.icon;
+          const isActive = pathname === item.href;
 
           return (
             <Link
@@ -74,15 +79,15 @@ export function DashboardSidebar({ userType }: DashboardSidebarProps) {
                 "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
                 isActive
                   ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               )}
             >
               <Icon className="h-5 w-5" />
               <span>{item.label}</span>
             </Link>
-          )
+          );
         })}
       </nav>
     </aside>
-  )
+  );
 }

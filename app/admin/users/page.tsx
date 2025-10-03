@@ -18,6 +18,7 @@ import {
   Building2,
   Shield,
 } from "lucide-react";
+import { AdminDashboardNavigator } from "@/components/admin/admin-dashboard-navigator";
 
 export default function AdminUsersPage() {
   const users = [
@@ -103,6 +104,9 @@ export default function AdminUsersPage() {
               Export Users
             </Button>
           </div>
+
+          {/* Admin Dashboard Navigator */}
+          <AdminDashboardNavigator />
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <Card className="border-border bg-card/50 backdrop-blur">

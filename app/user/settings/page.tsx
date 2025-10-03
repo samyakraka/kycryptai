@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { ProtectedRoute } from "@/components/protected-route";
+import { AdminDashboardNavigator } from "@/components/admin/admin-dashboard-navigator";
 import {
   Card,
   CardContent,
@@ -206,6 +207,9 @@ export default function UserSettingsPage() {
               Manage your account settings and preferences
             </p>
           </div>
+
+          {/* Admin Dashboard Navigator */}
+          <AdminDashboardNavigator />
 
           <Tabs defaultValue="profile" className="space-y-6">
             <TabsList className="bg-card border border-border">
