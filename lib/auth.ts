@@ -48,7 +48,8 @@ export interface UserSignupData {
 export interface InstitutionSignupData {
   email: string;
   password: string;
-  instituteId: string;
+  companyId: string;
+  gstNumber: string;
   companyWebsite: string;
   linkedinUrl: string;
 }
@@ -123,7 +124,8 @@ export const signUpInstitution = async (
     // Store additional institution data in Firestore
     await setDoc(doc(db, "institutions", user.uid), {
       email: institutionData.email,
-      instituteId: institutionData.instituteId,
+      companyId: institutionData.companyId,
+      gstNumber: institutionData.gstNumber,
       companyWebsite: institutionData.companyWebsite,
       linkedinUrl: institutionData.linkedinUrl,
       userType: "institution",

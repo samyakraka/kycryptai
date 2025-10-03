@@ -47,7 +47,8 @@ Stores institution/company data.
 ```typescript
 {
   email: string; // Institution's email address
-  instituteId: string; // Unique institute identifier
+  companyId: string; // Unique company identifier
+  gstNumber: string; // Company GST registration number
   companyWebsite: string; // Company website URL
   linkedinUrl: string; // LinkedIn company page URL
   userType: "institution"; // Fixed value to identify user type
@@ -61,7 +62,8 @@ Stores institution/company data.
 ```json
 {
   "email": "contact@company.com",
-  "instituteId": "INST123456",
+  "companyId": "COMP123456",
+  "gstNumber": "22AAAAA0000A1Z5",
   "companyWebsite": "https://company.com",
   "linkedinUrl": "https://linkedin.com/company/yourcompany",
   "userType": "institution",

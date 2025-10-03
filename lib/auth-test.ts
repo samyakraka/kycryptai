@@ -28,7 +28,8 @@ export const testInstitutionSignup = async () => {
     const result = await signUpInstitution({
       email: "testinst@example.com",
       password: "testpassword123",
-      instituteId: "INST123456",
+      companyId: "COMP123456",
+      gstNumber: "22AAAAA0000A1Z5",
       companyWebsite: "https://testcompany.com",
       linkedinUrl: "https://linkedin.com/company/testcompany",
     });

@@ -31,7 +31,8 @@ export function SignupForm() {
   const [institutionForm, setInstitutionForm] = useState({
     email: "",
     password: "",
-    instituteId: "",
+    companyId: "",
+    gstNumber: "",
     companyWebsite: "",
     linkedinUrl: "",
   });
@@ -84,7 +85,8 @@ export function SignupForm() {
       const result = await signUpInstitution({
         email: institutionForm.email,
         password: institutionForm.password,
-        instituteId: institutionForm.instituteId,
+        companyId: institutionForm.companyId,
+        gstNumber: institutionForm.gstNumber,
         companyWebsite: institutionForm.companyWebsite,
         linkedinUrl: institutionForm.linkedinUrl,
       });
@@ -268,22 +270,44 @@ export function SignupForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="inst-id">Institute ID</Label>
+              <Label htmlFor="company-id">Company ID</Label>
               <Input
-                id="inst-id"
+                id="company-id"
                 type="text"
-                placeholder="INST123456"
-                value={institutionForm.instituteId}
+                placeholder="COMP123456"
+                value={institutionForm.companyId}
                 onChange={(e) =>
                   setInstitutionForm({
                     ...institutionForm,
-                    instituteId: e.target.value,
+                    companyId: e.target.value,
                   })
                 }
                 required
                 disabled={loading}
                 className="bg-background/50 border-border focus:border-primary transition-colors"
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="gst-number">GST Number</Label>
+              <Input
+                id="gst-number"
+                type="text"
+                placeholder="22AAAAA0000A1Z5"
+                value={institutionForm.gstNumber}
+                onChange={(e) =>
+                  setInstitutionForm({
+                    ...institutionForm,
+                    gstNumber: e.target.value,
+                  })
+                }
+                required
+                disabled={loading}
+                className="bg-background/50 border-border focus:border-primary transition-colors"
+              />
+              <p className="text-xs text-muted-foreground">
+                Enter your 15-digit GST registration number
+              </p>
             </div>
 
             <div className="space-y-2">
