@@ -48,7 +48,7 @@ export function LoginForm() {
         <TabsContent value="user">
           <form onSubmit={(e) => handleLogin(e, "user")} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="user-mobile">Mobile Number</Label>
+              <Label htmlFor="user-mobile">Phone Number</Label>
               <Input
                 id="user-mobile"
                 type="tel"
@@ -57,16 +57,13 @@ export function LoginForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="user-otp">OTP</Label>
+              <Label htmlFor="user-password">Password</Label>
               <Input
-                id="user-otp"
-                type="text"
-                placeholder="Enter 6-digit OTP"
+                id="user-password"
+                type="password"
+                placeholder="Enter your password"
                 className="bg-background/50 border-border focus:border-primary transition-colors"
               />
-              <Button type="button" variant="link" className="text-xs p-0 h-auto text-primary">
-                Send OTP
-              </Button>
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
               Sign In
@@ -77,25 +74,22 @@ export function LoginForm() {
         <TabsContent value="institution">
           <form onSubmit={(e) => handleLogin(e, "institution")} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="inst-gst">GST Number</Label>
+              <Label htmlFor="inst-email">Email</Label>
               <Input
-                id="inst-gst"
-                type="text"
-                placeholder="22AAAAA0000A1Z5"
+                id="inst-email"
+                type="email"
+                placeholder="company@example.com"
                 className="bg-background/50 border-border focus:border-primary transition-colors"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="inst-otp">OTP</Label>
+              <Label htmlFor="inst-password">Password</Label>
               <Input
-                id="inst-otp"
-                type="text"
-                placeholder="Enter 6-digit OTP"
+                id="inst-password"
+                type="password"
+                placeholder="Enter your password"
                 className="bg-background/50 border-border focus:border-primary transition-colors"
               />
-              <Button type="button" variant="link" className="text-xs p-0 h-auto text-primary">
-                Send OTP
-              </Button>
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
               Sign In
