@@ -1,8 +1,9 @@
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import { ProtectedRoute } from "@/components/protected-route";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   CheckCircle2,
   XCircle,
@@ -15,7 +16,7 @@ import {
   Calendar,
   TrendingUp,
   Activity,
-} from "lucide-react"
+} from "lucide-react";
 
 const historyItems = [
   {
@@ -98,193 +99,218 @@ const historyItems = [
     details: "New device detected - verification required",
     blockchain: null,
   },
-]
+];
 
 export default function UserHistoryPage() {
   return (
-    <DashboardLayout userType="user">
-      <div className="space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-balance">Verification History</h1>
-          <p className="text-muted-foreground mt-1">Complete timeline of all your verification activities</p>
-        </div>
-
-        {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="p-4 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Activities</p>
-                <p className="text-2xl font-bold mt-1">48</p>
-              </div>
-              <Activity className="h-8 w-8 text-primary opacity-50" />
-            </div>
-            <div className="flex items-center gap-1 mt-2 text-xs text-green-500">
-              <TrendingUp className="h-3 w-3" />
-              <span>+12% this month</span>
-            </div>
-          </Card>
-
-          <Card className="p-4 bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Successful</p>
-                <p className="text-2xl font-bold mt-1 text-green-500">42</p>
-              </div>
-              <CheckCircle2 className="h-8 w-8 text-green-500 opacity-50" />
-            </div>
-            <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
-              <span>87.5% success rate</span>
-            </div>
-          </Card>
-
-          <Card className="p-4 bg-gradient-to-br from-yellow-500/10 to-yellow-500/5 border-yellow-500/20">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Pending</p>
-                <p className="text-2xl font-bold mt-1 text-yellow-500">4</p>
-              </div>
-              <Clock className="h-8 w-8 text-yellow-500 opacity-50" />
-            </div>
-            <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
-              <span>Avg. 2-4 hours</span>
-            </div>
-          </Card>
-
-          <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Avg. Confidence</p>
-                <p className="text-2xl font-bold mt-1 text-blue-500">96%</p>
-              </div>
-              <Shield className="h-8 w-8 text-blue-500 opacity-50" />
-            </div>
-            <div className="flex items-center gap-1 mt-2 text-xs text-green-500">
-              <TrendingUp className="h-3 w-3" />
-              <span>+3% improvement</span>
-            </div>
-          </Card>
-        </div>
-
-        {/* Search and Filter */}
-        <Card className="p-4">
-          <div className="flex gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search history..." className="pl-9 bg-background" />
-            </div>
-            <Button variant="outline">
-              <Calendar className="h-4 w-4 mr-2" />
-              Date Range
-            </Button>
-            <Button variant="outline">
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
+    <ProtectedRoute requiredUserType="user">
+      <DashboardLayout userType="user">
+        <div className="space-y-6">
+          {/* Header */}
+          <div>
+            <h1 className="text-3xl font-bold text-balance">
+              Verification History
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Complete timeline of all your verification activities
+            </p>
           </div>
-        </Card>
 
-        {/* Timeline */}
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-6">Activity Timeline</h3>
-          <div className="space-y-6">
-            {historyItems.map((item, index) => {
-              const statusConfig = {
-                success: {
-                  icon: CheckCircle2,
-                  color: "text-green-500",
-                  bg: "bg-green-500/10",
-                  border: "border-green-500/20",
-                  badge: "bg-green-500/10 text-green-500 border-green-500/20",
-                },
-                pending: {
-                  icon: Clock,
-                  color: "text-yellow-500",
-                  bg: "bg-yellow-500/10",
-                  border: "border-yellow-500/20",
-                  badge: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
-                },
-                rejected: {
-                  icon: XCircle,
-                  color: "text-red-500",
-                  bg: "bg-red-500/10",
-                  border: "border-red-500/20",
-                  badge: "bg-red-500/10 text-red-500 border-red-500/20",
-                },
-                warning: {
-                  icon: AlertTriangle,
-                  color: "text-orange-500",
-                  bg: "bg-orange-500/10",
-                  border: "border-orange-500/20",
-                  badge: "bg-orange-500/10 text-orange-500 border-orange-500/20",
-                },
-                info: {
-                  icon: FileText,
-                  color: "text-blue-500",
-                  bg: "bg-blue-500/10",
-                  border: "border-blue-500/20",
-                  badge: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-                },
-              }
-
-              const config = statusConfig[item.status as keyof typeof statusConfig]
-              const Icon = config.icon
-
-              return (
-                <div key={item.id} className="flex gap-4">
-                  {/* Timeline Line */}
-                  <div className="flex flex-col items-center">
-                    <div className={`p-2 rounded-full ${config.bg} ${config.border} border`}>
-                      <Icon className={`h-4 w-4 ${config.color}`} />
-                    </div>
-                    {index < historyItems.length - 1 && <div className="w-px h-full bg-border mt-2" />}
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1 pb-6">
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <h4 className="font-semibold">{item.action}</h4>
-                        <p className="text-sm text-muted-foreground">{item.document}</p>
-                      </div>
-                      <Badge className={config.badge}>
-                        {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-                      </Badge>
-                    </div>
-
-                    <p className="text-sm text-muted-foreground mb-2">{item.details}</p>
-
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                      <span>{item.timestamp}</span>
-                      {item.confidence > 0 && (
-                        <>
-                          <span>•</span>
-                          <span>Confidence: {item.confidence}%</span>
-                        </>
-                      )}
-                      {item.blockchain && (
-                        <>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Shield className="h-3 w-3" />
-                            Blockchain: {item.blockchain}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
+          {/* Stats Overview */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card className="p-4 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    Total Activities
+                  </p>
+                  <p className="text-2xl font-bold mt-1">48</p>
                 </div>
-              )
-            })}
-          </div>
-        </Card>
+                <Activity className="h-8 w-8 text-primary opacity-50" />
+              </div>
+              <div className="flex items-center gap-1 mt-2 text-xs text-green-500">
+                <TrendingUp className="h-3 w-3" />
+                <span>+12% this month</span>
+              </div>
+            </Card>
 
-        {/* Load More */}
-        <div className="text-center">
-          <Button variant="outline">Load More History</Button>
+            <Card className="p-4 bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Successful</p>
+                  <p className="text-2xl font-bold mt-1 text-green-500">42</p>
+                </div>
+                <CheckCircle2 className="h-8 w-8 text-green-500 opacity-50" />
+              </div>
+              <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
+                <span>87.5% success rate</span>
+              </div>
+            </Card>
+
+            <Card className="p-4 bg-gradient-to-br from-yellow-500/10 to-yellow-500/5 border-yellow-500/20">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Pending</p>
+                  <p className="text-2xl font-bold mt-1 text-yellow-500">4</p>
+                </div>
+                <Clock className="h-8 w-8 text-yellow-500 opacity-50" />
+              </div>
+              <div className="flex items-center gap-1 mt-2 text-xs text-muted-foreground">
+                <span>Avg. 2-4 hours</span>
+              </div>
+            </Card>
+
+            <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    Avg. Confidence
+                  </p>
+                  <p className="text-2xl font-bold mt-1 text-blue-500">96%</p>
+                </div>
+                <Shield className="h-8 w-8 text-blue-500 opacity-50" />
+              </div>
+              <div className="flex items-center gap-1 mt-2 text-xs text-green-500">
+                <TrendingUp className="h-3 w-3" />
+                <span>+3% improvement</span>
+              </div>
+            </Card>
+          </div>
+
+          {/* Search and Filter */}
+          <Card className="p-4">
+            <div className="flex gap-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search history..."
+                  className="pl-9 bg-background"
+                />
+              </div>
+              <Button variant="outline">
+                <Calendar className="h-4 w-4 mr-2" />
+                Date Range
+              </Button>
+              <Button variant="outline">
+                <Download className="h-4 w-4 mr-2" />
+                Export
+              </Button>
+            </div>
+          </Card>
+
+          {/* Timeline */}
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-6">Activity Timeline</h3>
+            <div className="space-y-6">
+              {historyItems.map((item, index) => {
+                const statusConfig = {
+                  success: {
+                    icon: CheckCircle2,
+                    color: "text-green-500",
+                    bg: "bg-green-500/10",
+                    border: "border-green-500/20",
+                    badge: "bg-green-500/10 text-green-500 border-green-500/20",
+                  },
+                  pending: {
+                    icon: Clock,
+                    color: "text-yellow-500",
+                    bg: "bg-yellow-500/10",
+                    border: "border-yellow-500/20",
+                    badge:
+                      "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
+                  },
+                  rejected: {
+                    icon: XCircle,
+                    color: "text-red-500",
+                    bg: "bg-red-500/10",
+                    border: "border-red-500/20",
+                    badge: "bg-red-500/10 text-red-500 border-red-500/20",
+                  },
+                  warning: {
+                    icon: AlertTriangle,
+                    color: "text-orange-500",
+                    bg: "bg-orange-500/10",
+                    border: "border-orange-500/20",
+                    badge:
+                      "bg-orange-500/10 text-orange-500 border-orange-500/20",
+                  },
+                  info: {
+                    icon: FileText,
+                    color: "text-blue-500",
+                    bg: "bg-blue-500/10",
+                    border: "border-blue-500/20",
+                    badge: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+                  },
+                };
+
+                const config =
+                  statusConfig[item.status as keyof typeof statusConfig];
+                const Icon = config.icon;
+
+                return (
+                  <div key={item.id} className="flex gap-4">
+                    {/* Timeline Line */}
+                    <div className="flex flex-col items-center">
+                      <div
+                        className={`p-2 rounded-full ${config.bg} ${config.border} border`}
+                      >
+                        <Icon className={`h-4 w-4 ${config.color}`} />
+                      </div>
+                      {index < historyItems.length - 1 && (
+                        <div className="w-px h-full bg-border mt-2" />
+                      )}
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex-1 pb-6">
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h4 className="font-semibold">{item.action}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            {item.document}
+                          </p>
+                        </div>
+                        <Badge className={config.badge}>
+                          {item.status.charAt(0).toUpperCase() +
+                            item.status.slice(1)}
+                        </Badge>
+                      </div>
+
+                      <p className="text-sm text-muted-foreground mb-2">
+                        {item.details}
+                      </p>
+
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span>{item.timestamp}</span>
+                        {item.confidence > 0 && (
+                          <>
+                            <span>•</span>
+                            <span>Confidence: {item.confidence}%</span>
+                          </>
+                        )}
+                        {item.blockchain && (
+                          <>
+                            <span>•</span>
+                            <span className="flex items-center gap-1">
+                              <Shield className="h-3 w-3" />
+                              Blockchain: {item.blockchain}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+
+          {/* Load More */}
+          <div className="text-center">
+            <Button variant="outline">Load More History</Button>
+          </div>
         </div>
-      </div>
-    </DashboardLayout>
-  )
+      </DashboardLayout>
+    </ProtectedRoute>
+  );
 }
