@@ -1,23 +1,65 @@
-"use client"
+"use client";
 
-import { Card } from "@/components/ui/card"
-import { useEffect, useState } from "react"
+import { Card } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { db } from "@/lib/firebase";
+import { doc, onSnapshot } from "firebase/firestore";
+
+const documentTypes = [
+  { id: "aadhaar", label: "Aadhaar Card" },
+  { id: "pan", label: "PAN Card" },
+  { id: "voter", label: "Voter ID" },
+];
 
 export function ConfidenceScoreWidget() {
-  const [score, setScore] = useState(0)
-  const targetScore = 98.5
+  const { user } = useAuth() as any;
+  const [score, setScore] = useState(0);
+  const [targetScore, setTargetScore] = useState(0);
+  const [userVerifications, setUserVerifications] = useState<
+    Record<string, any>
+  >({});
 
+  // Listen to user verification data from Firebase
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribe = onSnapshot(doc(db, "users", user.uid), (doc) => {
+      if (doc.exists()) {
+        const userData = doc.data();
+        if (userData.verifications) {
+          setUserVerifications(userData.verifications);
+          // Calculate percentage based on verified documents
+          const verifiedCount = documentTypes.filter(
+            (docType) => userData.verifications[docType.id]?.verified === true
+          ).length;
+          const percentage = Math.round(
+            (verifiedCount / documentTypes.length) * 100
+          );
+          setTargetScore(percentage);
+        } else {
+          setTargetScore(0);
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Animate score to target
   useEffect(() => {
     const timer = setTimeout(() => {
       if (score < targetScore) {
-        setScore((prev) => Math.min(prev + 1, targetScore))
+        setScore((prev) => Math.min(prev + 1, targetScore));
+      } else if (score > targetScore) {
+        setScore((prev) => Math.max(prev - 1, targetScore));
       }
-    }, 20)
-    return () => clearTimeout(timer)
-  }, [score])
+    }, 20);
+    return () => clearTimeout(timer);
+  }, [score, targetScore]);
 
-  const circumference = 2 * Math.PI * 70
-  const strokeDashoffset = circumference - (score / 100) * circumference
+  const circumference = 2 * Math.PI * 70;
+  const strokeDashoffset = circumference - (score / 100) * circumference;
 
   return (
     <Card className="p-6 bg-card border-border/50">
@@ -49,13 +91,15 @@ export function ConfidenceScoreWidget() {
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center flex-col">
-            <span className="text-4xl font-bold">{score.toFixed(1)}%</span>
+            <span className="text-4xl font-bold">{score}%</span>
             <span className="text-sm text-muted-foreground">Authenticity</span>
           </div>
         </div>
       </div>
 
-      <p className="text-center text-sm text-muted-foreground mt-4">Based on verified documents</p>
+      <p className="text-center text-sm text-muted-foreground mt-4">
+        Based on verified documents
+      </p>
     </Card>
-  )
+  );
 }
