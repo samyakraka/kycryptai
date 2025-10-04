@@ -3,16 +3,16 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, Calendar, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
 
 const documentTypes = [
-  { id: "aadhaar", label: "Aadhaar Card", defaultValidity: "6 months" },
-  { id: "pan", label: "PAN Card", defaultValidity: "1 year" },
-  { id: "voter", label: "Voter ID", defaultValidity: "6 months" },
+  { id: "aadhaar", label: "Aadhaar Card", defaultValidity: "6 months", validityMonths: 6 },
+  { id: "pan", label: "PAN Card", defaultValidity: "1 year", validityMonths: 12 },
+  { id: "voter", label: "Voter ID", defaultValidity: "6 months", validityMonths: 6 },
 ];
 
 export function VerificationHistory() {
@@ -37,11 +37,92 @@ export function VerificationHistory() {
     return () => unsubscribe();
   }, [user]);
 
+  // Helper function to check if document is still valid
+  const isDocumentValid = (verification: any, docType: any) => {
+    if (!verification?.expiryDate) {
+      // If no expiry date is available, use default validity period
+      const uploadDate = verification.updatedAt 
+        ? new Date(verification.updatedAt.seconds * 1000)
+        : new Date();
+      
+      const expiryDate = new Date(uploadDate);
+      expiryDate.setMonth(expiryDate.getMonth() + docType.validityMonths);
+      
+      return new Date() <= expiryDate;
+    }
+    
+    // If expiry date is available, check against it
+    const expiryDate = new Date(verification.expiryDate);
+    return new Date() <= expiryDate;
+  };
+
+  // Helper function to get validity status text
+  const getValidityStatus = (verification: any, docType: any) => {
+    if (!verification?.expiryDate) {
+      // Calculate expiry based on upload date and default validity
+      const uploadDate = verification.updatedAt 
+        ? new Date(verification.updatedAt.seconds * 1000)
+        : new Date();
+      
+      const expiryDate = new Date(uploadDate);
+      expiryDate.setMonth(expiryDate.getMonth() + docType.validityMonths);
+      
+      const isValid = new Date() <= expiryDate;
+      const today = new Date();
+      const timeDiff = expiryDate.getTime() - today.getTime();
+      const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+      
+      if (!isValid) {
+        return 'Expired';
+      } else if (daysDiff <= 30) {
+        return `Expires in ${daysDiff} days`;
+      } else {
+        return `Valid until ${expiryDate.toLocaleDateString()}`;
+      }
+    }
+    
+    // Use the actual expiry date from the document
+    const expiryDate = new Date(verification.expiryDate);
+    const isValid = new Date() <= expiryDate;
+    const today = new Date();
+    const timeDiff = expiryDate.getTime() - today.getTime();
+    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    
+    if (!isValid) {
+      return 'Expired';
+    } else if (daysDiff <= 30) {
+      return `Expires in ${daysDiff} days`;
+    } else {
+      return `Valid until ${expiryDate.toLocaleDateString()}`;
+    }
+  };
+
   // Transform Firebase data into history format
   const history = documentTypes
     .map((docType) => {
       const verification = userVerifications[docType.id];
-      if (!verification?.verified) return null;
+      
+      // Show all documents, not just verified ones
+      if (!verification) {
+        return {
+          id: docType.id,
+          document: docType.label,
+          date: "Not uploaded",
+          status: "not-uploaded",
+          score: 0,
+          validity: "Not applicable",
+          isValid: false,
+          isExpiringSoon: false,
+          cloudUrl: null,
+        };
+      }
+
+      const isVerified = verification.verified === true;
+      const isValid = isVerified ? isDocumentValid(verification, docType) : false;
+      const validityStatus = isVerified ? getValidityStatus(verification, docType) : "Not verified";
+      
+      // Check if document is expiring soon (within 30 days)
+      const isExpiringSoon = isVerified && isValid && validityStatus.includes('Expires in');
 
       return {
         id: docType.id,
@@ -49,23 +130,29 @@ export function VerificationHistory() {
         date: verification.updatedAt
           ? new Date(verification.updatedAt.seconds * 1000).toLocaleDateString()
           : "Unknown",
-        status: "verified",
-        score: 98.5, // Default score - you can store this in Firebase if needed
-        validity: docType.defaultValidity,
+        status: isVerified ? "verified" : "not-verified",
+        score: isVerified ? 100 : 0, // 100% if verified, 0% if not verified
+        validity: validityStatus,
+        isValid: isValid,
+        isExpiringSoon: isExpiringSoon,
         cloudUrl: verification.cloudUrl,
       };
-    })
-    .filter(Boolean) as Array<{
+    }) as Array<{
     id: string;
     document: string;
     date: string;
     status: string;
     score: number;
     validity: string;
-    cloudUrl?: string;
+    isValid: boolean;
+    isExpiringSoon?: boolean;
+    cloudUrl?: string | null;
   }>;
 
-  const handleDownload = (cloudUrl?: string) => {
+  // Separate verified documents for the main display
+  const verifiedHistory = history.filter(item => item.status === "verified");
+
+  const handleDownload = (cloudUrl?: string | null) => {
     if (cloudUrl) {
       window.open(cloudUrl, "_blank");
     }
@@ -81,7 +168,7 @@ export function VerificationHistory() {
       </div>
 
       <div className="space-y-3">
-        {history.length === 0 ? (
+        {verifiedHistory.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
             <p>No verified documents yet</p>
@@ -90,34 +177,75 @@ export function VerificationHistory() {
             </p>
           </div>
         ) : (
-          history.map((item) => (
+          verifiedHistory.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between p-4 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+              className={`flex items-center justify-between p-4 rounded-lg transition-colors ${
+                !item.isValid 
+                  ? "bg-destructive/5 hover:bg-destructive/10 border border-destructive/20"
+                  : item.isExpiringSoon
+                  ? "bg-yellow-500/5 hover:bg-yellow-500/10 border border-yellow-500/20"
+                  : "bg-secondary/30 hover:bg-secondary/50"
+              }`}
             >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <FileText className="h-5 w-5 text-primary" />
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                  !item.isValid 
+                    ? "bg-destructive/10" 
+                    : item.isExpiringSoon
+                    ? "bg-yellow-500/10"
+                    : "bg-primary/10"
+                }`}>
+                  <FileText className={`h-5 w-5 ${
+                    !item.isValid 
+                      ? "text-destructive" 
+                      : item.isExpiringSoon
+                      ? "text-yellow-600"
+                      : "text-primary"
+                  }`} />
                 </div>
                 <div>
                   <p className="font-medium">{item.document}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <p className="text-sm text-muted-foreground">{item.date}</p>
                     <span className="text-muted-foreground">•</span>
-                    <p className="text-sm text-success">Score: {item.score}%</p>
-                    <span className="text-muted-foreground">•</span>
-                    <p className="text-sm text-muted-foreground">
-                      Valid: {item.validity}
+                    <p className={`text-sm font-medium ${
+                      item.score === 100 ? "text-success" : "text-destructive"
+                    }`}>
+                      Score: {item.score}%
                     </p>
+                    <span className="text-muted-foreground">•</span>
+                    <div className={`flex items-center gap-1 text-sm ${
+                      !item.isValid 
+                        ? "text-destructive font-medium" 
+                        : item.isExpiringSoon
+                        ? "text-yellow-600 font-medium"
+                        : "text-muted-foreground"
+                    }`}>
+                      {!item.isValid ? (
+                        <AlertTriangle className="h-3 w-3" />
+                      ) : item.isExpiringSoon ? (
+                        <AlertTriangle className="h-3 w-3" />
+                      ) : (
+                        <Calendar className="h-3 w-3" />
+                      )}
+                      <span>{item.validity}</span>
+                    </div>
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Badge
                   variant="secondary"
-                  className="bg-success/10 text-success"
+                  className={`${
+                    !item.isValid 
+                      ? "bg-destructive/10 text-destructive border-destructive/20"
+                      : item.isExpiringSoon
+                      ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                      : "bg-success/10 text-success border-success/20"
+                  }`}
                 >
-                  Verified
+                  {!item.isValid ? "Expired" : item.isExpiringSoon ? "Expiring Soon" : "Valid"}
                 </Badge>
                 <Button
                   variant="ghost"
