@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
 import { doc, onSnapshot } from "firebase/firestore";
+import { Copy } from "lucide-react";
 
 const documentTypes = [
   { id: "aadhaar", label: "Aadhaar Card" },
@@ -124,12 +125,24 @@ export function ConfidenceScoreWidget() {
         <p className="text-sm text-muted-foreground mb-2">
           Based on verified documents
         </p>
+        
         {userKycId && (
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 mt-3">
             <p className="text-xs text-green-700 font-medium mb-1">Your KYC ID</p>
-            <p className="text-sm font-mono text-green-800 bg-green-100 px-2 py-1 rounded">
-              {userKycId}
-            </p>
+
+            <div className="flex items-center justify-between bg-green-100 px-2 py-1 rounded">
+              <p className="text-sm font-mono text-green-800 break-all">{userKycId}</p>
+
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(userKycId);
+                }}
+                className="ml-2 p-1 rounded hover:bg-green-200 transition"
+                title="Copy KYC ID"
+              >
+                <Copy className="w-4 h-4 text-green-700 hover:text-green-900" />
+              </button>
+            </div>
           </div>
         )}
         
