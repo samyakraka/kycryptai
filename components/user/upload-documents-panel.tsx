@@ -7,7 +7,7 @@ import { Upload, Download, CheckCircle, Shield } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
-import { doc, setDoc, serverTimestamp, onSnapshot } from "firebase/firestore";
+import { doc, setDoc, getDoc, serverTimestamp, onSnapshot } from "firebase/firestore";
 
 const documentTypes = [
   { id: "aadhaar", label: "Aadhaar Card", description: "Identity proof" },
@@ -89,15 +89,22 @@ export function UploadDocumentsPanel() {
         body: formData,
       });
       const data = await res.json();
+      console.log("Backend response for", id, ":", data);
       setResponses((p) => ({ ...p, [id]: data }));
 
       if (data?.verified && user) {
         // Mark as verified in user's document
         const ref = doc(db, "users", user.uid);
+        
+        // Get existing verifications to preserve other document data
+        const userDoc = await getDoc(ref);
+        const existingVerifications = userDoc.exists() ? userDoc.data().verifications || {} : {};
+        
         await setDoc(
           ref,
           {
             verifications: {
+              ...existingVerifications,
               [id]: {
                 verified: true,
                 userKycId: data.user_kyc_id ?? null,

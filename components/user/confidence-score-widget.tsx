@@ -19,6 +19,7 @@ export function ConfidenceScoreWidget() {
   const [userVerifications, setUserVerifications] = useState<
     Record<string, any>
   >({});
+  const [userKycId, setUserKycId] = useState<string | null>(null);
 
   // Listen to user verification data from Firebase
   useEffect(() => {
@@ -37,8 +38,30 @@ export function ConfidenceScoreWidget() {
             (verifiedCount / documentTypes.length) * 100
           );
           setTargetScore(percentage);
+
+          // Check if all documents are verified and get user_kyc_id
+          if (verifiedCount === documentTypes.length) {
+            // Find the first verified document that has a userKycId
+            const docWithKycId = documentTypes.find(
+              (docType) => 
+                userData.verifications[docType.id]?.verified === true && 
+                userData.verifications[docType.id]?.userKycId
+            );
+            if (docWithKycId) {
+              const kycId = userData.verifications[docWithKycId.id]?.userKycId;
+              console.log("Found verified doc with KYC ID:", docWithKycId.id, "KYC ID:", kycId);
+              setUserKycId(kycId);
+            } else {
+              console.log("All documents verified but no userKycId found");
+              setUserKycId(null);
+            }
+          } else {
+            console.log("Not all documents verified. Count:", verifiedCount, "Total:", documentTypes.length);
+            setUserKycId(null);
+          }
         } else {
           setTargetScore(0);
+          setUserKycId(null);
         }
       }
     });
@@ -97,9 +120,21 @@ export function ConfidenceScoreWidget() {
         </div>
       </div>
 
-      <p className="text-center text-sm text-muted-foreground mt-4">
-        Based on verified documents
-      </p>
+      <div className="text-center mt-4">
+        <p className="text-sm text-muted-foreground mb-2">
+          Based on verified documents
+        </p>
+        {userKycId && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-3 mt-3">
+            <p className="text-xs text-green-700 font-medium mb-1">Your KYC ID</p>
+            <p className="text-sm font-mono text-green-800 bg-green-100 px-2 py-1 rounded">
+              {userKycId}
+            </p>
+          </div>
+        )}
+        
+        
+      </div>
     </Card>
   );
 }
