@@ -1,8 +1,8 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { ArrowRight, Play } from "lucide-react"
-import Link from "next/link"
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export function HeroSection() {
   return (
@@ -19,44 +19,59 @@ export function HeroSection() {
       <div className="container mx-auto px-4 py-24 md:py-32">
         <div className="max-w-4xl mx-auto text-center space-y-8 animate-slide-up">
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-balance">
-            Reinventing KYC with <span className="text-primary">AI & Blockchain</span> Security
+            Reinventing KYC with{" "}
+            <span className="text-primary">AI, Blockchain & Consent-First</span>{" "}
+            Verification
           </h1>
 
-          <p className="text-xl md:text-2xl text-muted-foreground text-balance max-w-2xl mx-auto">
-            Authenticate identity proofs, address proofs, and financial documents in real-time with unmatched trust.
+          <p className="text-xl md:text-2xl text-muted-foreground text-balance max-w-3xl mx-auto">
+            Build a secure, reusable KYC platform that acts as a{" "}
+            <strong>"KYC Registry"</strong> for private institutions. Users
+            verify once via{" "}
+            <strong>
+              official government APIs (Aadhaar, PAN, DigiLocker, etc.)
+            </strong>
+            , and receive a unique <strong>KYC ID</strong> - reusable across
+            platforms.
+          </p>
+
+          <p className="text-lg text-muted-foreground text-balance max-w-2xl mx-auto">
+            Institutions can instantly verify users through{" "}
+            <strong>API or portal access</strong>, without storing or collecting
+            documents again.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
             <Link href="/signup">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-lg px-8 h-12">
+              <Button
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-lg px-8 h-12"
+              >
                 Start Verification
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
             <Link href="/pricing">
-              <Button size="lg" variant="outline" className="text-lg px-8 h-12 bg-transparent">
+              <Button
+                size="lg"
+                variant="outline"
+                className="text-lg px-8 h-12 bg-transparent"
+              >
                 View Pricing
               </Button>
             </Link>
-          </div>
-
-          <div className="pt-8">
-            <div className="relative mx-auto max-w-5xl">
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
-              <div className="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-2 shadow-2xl">
-                <div className="aspect-video rounded-lg bg-secondary/50 flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto rounded-full bg-primary/20 flex items-center justify-center">
-                      <Play className="h-8 w-8 text-primary" />
-                    </div>
-                    <p className="text-muted-foreground">Demo Video</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <Link href="/demo">
+              <Button
+                size="lg"
+                variant="outline"
+                className="text-lg px-8 h-12 bg-transparent"
+              >
+                Watch Demo
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
     </section>
-  )
+  );
 }

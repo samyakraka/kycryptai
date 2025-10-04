@@ -1,135 +1,93 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Calculator, TrendingDown } from "lucide-react"
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Calculator, IndianRupee } from "lucide-react";
 
 export function UsageCalculator() {
-  const [standard, setStandard] = useState(0)
-  const [advanced, setAdvanced] = useState(0)
-  const [enterprise, setEnterprise] = useState(0)
+  const [verifications, setVerifications] = useState(0);
 
-  const calculatePrice = (volume: number, basePrice: number, discounts: { min: number; discount: number }[]) => {
-    if (volume === 0) return 0
-    let discount = 0
-    for (const tier of discounts) {
-      if (volume >= tier.min) {
-        discount = tier.discount
-      }
-    }
-    const discountedPrice = basePrice * (1 - discount / 100)
-    return volume * discountedPrice
-  }
-
-  const standardPrice = calculatePrice(standard, 0.5, [
-    { min: 1000, discount: 10 },
-    { min: 5000, discount: 20 },
-    { min: 10000, discount: 30 },
-  ])
-
-  const advancedPrice = calculatePrice(advanced, 1.0, [
-    { min: 1000, discount: 15 },
-    { min: 5000, discount: 25 },
-    { min: 10000, discount: 35 },
-  ])
-
-  const enterprisePrice = calculatePrice(enterprise, 2.5, [
-    { min: 500, discount: 15 },
-    { min: 2000, discount: 25 },
-    { min: 5000, discount: 40 },
-  ])
-
-  const totalPrice = standardPrice + advancedPrice + enterprisePrice
-  const totalVolume = standard + advanced + enterprise
+  const pricePerVerification = 2.5;
+  const totalPrice = verifications * pricePerVerification;
 
   return (
-    <Card className="p-8 mb-16 bg-card border-border/50">
+    <Card className="p-8 mb-16 bg-card border-border/50 max-w-2xl mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <div className="p-2 rounded-lg bg-primary/10">
           <Calculator className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h3 className="text-2xl font-bold">Usage Calculator</h3>
-          <p className="text-muted-foreground">Estimate your monthly costs based on verification volume</p>
+          <h3 className="text-2xl font-bold">Cost Calculator</h3>
+          <p className="text-muted-foreground">
+            Calculate your exact costs - no hidden fees, no surprises
+          </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="space-y-6 mb-8">
         <div className="space-y-2">
-          <Label htmlFor="standard">Standard Documents</Label>
+          <Label htmlFor="verifications" className="text-lg font-semibold">
+            Number of Verifications
+          </Label>
           <Input
-            id="standard"
+            id="verifications"
             type="number"
             min="0"
-            value={standard || ""}
-            onChange={(e) => setStandard(Number.parseInt(e.target.value) || 0)}
-            placeholder="0"
-            className="bg-background"
+            value={verifications || ""}
+            onChange={(e) =>
+              setVerifications(Number.parseInt(e.target.value) || 0)
+            }
+            placeholder="Enter number of verifications"
+            className="bg-background text-lg p-4 h-12"
           />
-          <p className="text-xs text-muted-foreground">$0.50 per verification</p>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="advanced">Advanced Documents</Label>
-          <Input
-            id="advanced"
-            type="number"
-            min="0"
-            value={advanced || ""}
-            onChange={(e) => setAdvanced(Number.parseInt(e.target.value) || 0)}
-            placeholder="0"
-            className="bg-background"
-          />
-          <p className="text-xs text-muted-foreground">$1.00 per verification</p>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="enterprise">Enterprise Verification</Label>
-          <Input
-            id="enterprise"
-            type="number"
-            min="0"
-            value={enterprise || ""}
-            onChange={(e) => setEnterprise(Number.parseInt(e.target.value) || 0)}
-            placeholder="0"
-            className="bg-background"
-          />
-          <p className="text-xs text-muted-foreground">$2.50 per verification</p>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <IndianRupee className="h-4 w-4" />
+            <span>₹2.5 per verification - All document types included</span>
+          </div>
         </div>
       </div>
 
       <div className="p-6 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div>
-            <p className="text-sm text-muted-foreground mb-1">Total Verifications</p>
-            <p className="text-3xl font-bold">{totalVolume.toLocaleString()}</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground mb-1">Estimated Monthly Cost</p>
-            <p className="text-3xl font-bold text-primary">${totalPrice.toFixed(2)}</p>
-          </div>
-          <div>
-            <p className="text-sm text-muted-foreground mb-1">Average Cost per Verification</p>
-            <p className="text-3xl font-bold text-success">
-              ${totalVolume > 0 ? (totalPrice / totalVolume).toFixed(2) : "0.00"}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground mb-1">
+              Total Verifications
             </p>
+            <p className="text-4xl font-bold">
+              {verifications.toLocaleString()}
+            </p>
+          </div>
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground mb-1">Total Cost</p>
+            <div className="flex items-center justify-center gap-1">
+              <IndianRupee className="h-8 w-8 text-primary" />
+              <p className="text-4xl font-bold text-primary">
+                {totalPrice.toLocaleString()}
+              </p>
+            </div>
           </div>
         </div>
 
-        {totalVolume >= 1000 && (
-          <div className="mt-4 p-4 rounded-lg bg-success/10 border border-success/20 flex items-start gap-3">
-            <TrendingDown className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-success">Volume Discount Applied!</p>
-              <p className="text-sm text-muted-foreground">
-                You're saving with our volume discounts. Higher volumes unlock even better rates.
+        {verifications > 0 && (
+          <div className="mt-6 p-4 rounded-lg bg-primary/10 border border-primary/20">
+            <div className="text-center space-y-2">
+              <p className="font-semibold text-primary">
+                Simple & Transparent Pricing
               </p>
+              <p className="text-sm text-muted-foreground">
+                No setup fees • No monthly commitments • Pay only for what you
+                use
+              </p>
+              <div className="text-xs text-muted-foreground mt-3">
+                Cost breakdown: {verifications.toLocaleString()} verifications ×
+                ₹2.5 = ₹{totalPrice.toLocaleString()}
+              </div>
             </div>
           </div>
         )}
       </div>
     </Card>
-  )
+  );
 }

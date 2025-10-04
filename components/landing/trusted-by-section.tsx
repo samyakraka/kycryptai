@@ -1,19 +1,24 @@
 export function TrustedBySection() {
   const companies = [
-    { name: "Dream11", logo: "D11" },
     { name: "State Bank of India", logo: "SBI" },
+    { name: "Dream11", logo: "D11" },
     { name: "HDFC Bank", logo: "HDFC" },
+    { name: "CRED", logo: "CRED" },
+    { name: "MakeMyTrip", logo: "MMT" },
     { name: "ICICI Bank", logo: "ICICI" },
-    { name: "Paytm", logo: "PTM" },
-    { name: "PhonePe", logo: "PPE" },
-  ]
+  ];
 
   return (
     <section className="py-24 bg-card/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Trusted by Leading Organizations</h2>
-          <p className="text-muted-foreground">Join thousands of institutions using KYCryptAI</p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            Trusted by Leading Institutions
+          </h2>
+          <p className="text-muted-foreground">
+            Join the growing network of companies using KYCryptAI for secure,
+            instant verifications
+          </p>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center">
@@ -30,5 +35,5 @@ export function TrustedBySection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

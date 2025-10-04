@@ -129,10 +129,6 @@ export function LoginForm() {
                 disabled={loading}
                 className="bg-background/50 border-border focus:border-primary transition-colors"
               />
-              <p className="text-xs text-muted-foreground">
-                Note: Currently using email login. Phone login will be
-                implemented with OTP verification.
-              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="user-password">Password</Label>

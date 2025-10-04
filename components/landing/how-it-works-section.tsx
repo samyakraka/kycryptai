@@ -1,27 +1,29 @@
-import { Card } from "@/components/ui/card"
-import { Upload, Cpu, CheckCircle } from "lucide-react"
+import { Card } from "@/components/ui/card";
+import { Shield, CreditCard, RefreshCw } from "lucide-react";
 
 const steps = [
   {
-    icon: Upload,
-    title: "Upload Document",
-    description: "Securely upload your identity, address, or financial documents through our encrypted platform.",
+    icon: Shield,
+    title: "Verify Once",
+    description:
+      "Upload Aadhaar, PAN, or other identity proofs via official APIs and authenticate via OTP.",
     step: "01",
   },
   {
-    icon: Cpu,
-    title: "AI Validates & Scores",
+    icon: CreditCard,
+    title: "Get Unique KYC ID",
     description:
-      "Our AI analyzes the document for authenticity, checking for forgeries and generating a confidence score.",
+      "Our system generates a 12-digit reusable KYC ID securely linked to your verified data.",
     step: "02",
   },
   {
-    icon: CheckCircle,
-    title: "Instant Verification",
-    description: "Receive immediate verification results with blockchain-backed proof of authenticity.",
+    icon: RefreshCw,
+    title: "Reuse Anywhere",
+    description:
+      "Share your KYC ID with authorized platforms — they can verify instantly via API, without viewing raw documents.",
     step: "03",
   },
-]
+];
 
 export function HowItWorksSection() {
   return (
@@ -29,7 +31,9 @@ export function HowItWorksSection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16 space-y-4">
           <h2 className="text-4xl md:text-5xl font-bold">How It Works</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Three simple steps to secure verification</p>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            Three Simple Steps to Secure, Reusable Verification
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -49,7 +53,9 @@ export function HowItWorksSection() {
                     </span>
                   </div>
                   <h3 className="text-2xl font-semibold">{step.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">{step.description}</p>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {step.description}
+                  </p>
                 </div>
               </Card>
             </div>
@@ -57,5 +63,5 @@ export function HowItWorksSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }
