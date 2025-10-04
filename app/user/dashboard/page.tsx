@@ -3,6 +3,7 @@ import { UploadDocumentsPanel } from "@/components/user/upload-documents-panel";
 import { VerificationTracker } from "@/components/user/verification-tracker";
 import { ConfidenceScoreWidget } from "@/components/user/confidence-score-widget";
 import { VerificationHistory } from "@/components/user/verification-history";
+import { KYCIdViewer } from "@/components/user/kyc-id-viewer";
 import { ProtectedRoute } from "@/components/protected-route";
 import { AdminDashboardNavigator } from "@/components/admin/admin-dashboard-navigator";
 
@@ -27,6 +28,7 @@ export default function UserDashboardPage() {
               <VerificationHistory />
             </div>
             <div className="space-y-6">
+              <KYCIdViewer />
               <ConfidenceScoreWidget />
               <VerificationTracker />
             </div>

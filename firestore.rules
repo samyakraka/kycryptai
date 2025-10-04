@@ -15,8 +15,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
       allow write: if request.auth != null && request.auth.uid == userId;
-      // Admins can update isAdmin field for user management
-      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isAdmin', 'updatedAt']);
+      // Admins can update isAdmin field and user_kyc_id for user management
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isAdmin', 'user_kyc_id', 'updatedAt']);
+      // Users can update their KYC viewing metadata (kycLastViewedAt, kycViewCount)
+      allow update: if request.auth != null && request.auth.uid == userId && 
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kycLastViewedAt', 'kycViewCount', 'updatedAt']);
     }
     
     // Institutions collection - institutions can read/write their own data, admins can read all

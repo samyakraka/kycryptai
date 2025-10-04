@@ -263,3 +263,32 @@ export const removeUserAdmin = async (userId: string) => {
     throw new Error(error.message || "Failed to remove user admin");
   }
 };
+
+// KYC ID management functions
+export const setUserKYCId = async (userId: string, kycId: string) => {
+  try {
+    await setDoc(
+      doc(db, "users", userId),
+      {
+        user_kyc_id: kycId,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    return { success: true };
+  } catch (error: any) {
+    console.error("Error setting user KYC ID:", error);
+    throw new Error(error.message || "Failed to set KYC ID");
+  }
+};
+
+export const canViewKYCId = (lastViewedAt: Date | null): boolean => {
+  if (!lastViewedAt) return true;
+
+  const now = new Date();
+  const oneYearAgo = new Date();
+  oneYearAgo.setFullYear(now.getFullYear() - 1);
+
+  return lastViewedAt <= oneYearAgo;
+};

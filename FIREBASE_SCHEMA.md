@@ -24,6 +24,9 @@ Stores user data for individual users.
   profileImage?: string; // Base64 encoded profile image (optional, max 1MB)
   userType: "user"; // Fixed value to identify user type
   isAdmin: boolean; // Whether user has admin privileges (optional, defaults to false)
+  user_kyc_id?: string; // User's unique KYC ID (optional, set manually)
+  kycLastViewedAt?: Timestamp; // Last time user viewed their KYC ID (optional)
+  kycViewCount?: number; // Number of times user has viewed their KYC ID (optional, defaults to 0)
   createdAt: Timestamp; // Account creation timestamp
   updatedAt: Timestamp; // Last update timestamp
 }
@@ -42,8 +45,11 @@ Stores user data for individual users.
   "profileImage": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD...",
   "userType": "user",
   "isAdmin": false,
+  "user_kyc_id": "KYC2024001234567890",
+  "kycLastViewedAt": "2024-01-15T10:30:00Z",
+  "kycViewCount": 1,
   "createdAt": "2024-01-01T00:00:00Z",
-  "updatedAt": "2024-01-01T00:00:00Z"
+  "updatedAt": "2024-01-15T10:30:00Z"
 }
 ```
 
