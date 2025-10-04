@@ -3,7 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, FileText, Calendar, AlertTriangle } from "lucide-react";
+import { FileText, Calendar, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
@@ -169,12 +169,6 @@ export function VerificationHistory() {
   // Separate verified documents for the main display
   const verifiedHistory = history.filter((item) => item.status === "verified");
 
-  const handleDownload = (cloudUrl?: string | null) => {
-    if (cloudUrl) {
-      window.open(cloudUrl, "_blank");
-    }
-  };
-
   return (
     <Card className="p-6 bg-card border-border/50">
       <div className="flex items-center justify-between mb-6">
@@ -276,14 +270,6 @@ export function VerificationHistory() {
                     ? "Expiring Soon"
                     : "Valid"}
                 </Badge>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDownload(item.cloudUrl)}
-                  disabled={!item.cloudUrl}
-                >
-                  <Download className="h-4 w-4" />
-                </Button>
               </div>
             </div>
           ))

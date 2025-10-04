@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Download,
   FileText,
   Calendar,
   AlertTriangle,
@@ -179,12 +178,6 @@ export function DetailedVerificationHistory() {
     };
   });
 
-  const handleDownload = (cloudUrl?: string | null) => {
-    if (cloudUrl) {
-      window.open(cloudUrl, "_blank");
-    }
-  };
-
   const getStatusConfig = (
     status: string,
     isValid: boolean,
@@ -351,17 +344,6 @@ export function DetailedVerificationHistory() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {item.cloudUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDownload(item.cloudUrl)}
-                    >
-                      <Download className="h-4 w-4 mr-2" />
-                      Download
-                    </Button>
-                  )}
-
                   {item.uploadDate && (
                     <div className="text-xs text-muted-foreground">
                       <Shield className="h-3 w-3 inline mr-1" />

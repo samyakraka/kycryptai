@@ -3,11 +3,17 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Upload, Download, CheckCircle, Shield } from "lucide-react";
+import { Upload, CheckCircle, Shield } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { db } from "@/lib/firebase";
-import { doc, setDoc, getDoc, serverTimestamp, onSnapshot } from "firebase/firestore";
+import {
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp,
+  onSnapshot,
+} from "firebase/firestore";
 
 const documentTypes = [
   { id: "aadhaar", label: "Aadhaar Card", description: "Identity proof" },
@@ -95,11 +101,13 @@ export function UploadDocumentsPanel() {
       if (data?.verified && user) {
         // Mark as verified in user's document
         const ref = doc(db, "users", user.uid);
-        
+
         // Get existing verifications to preserve other document data
         const userDoc = await getDoc(ref);
-        const existingVerifications = userDoc.exists() ? userDoc.data().verifications || {} : {};
-        
+        const existingVerifications = userDoc.exists()
+          ? userDoc.data().verifications || {}
+          : {};
+
         await setDoc(
           ref,
           {
@@ -124,12 +132,6 @@ export function UploadDocumentsPanel() {
       alert("Verification failed");
     } finally {
       setVerifying((p) => ({ ...p, [id]: false }));
-    }
-  };
-
-  const handleDownload = (cloudUrl: string, docLabel: string) => {
-    if (cloudUrl) {
-      window.open(cloudUrl, "_blank");
     }
   };
 
@@ -205,19 +207,6 @@ export function UploadDocumentsPanel() {
                       <p className="text-xs text-muted-foreground">
                         Expires: {verification.expiryDate}
                       </p>
-                    )}
-                    {verification.cloudUrl && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          handleDownload(verification.cloudUrl, doc.label)
-                        }
-                        className="w-full"
-                      >
-                        <Download className="h-4 w-4 mr-2" />
-                        Download
-                      </Button>
                     )}
                   </div>
                 ) : (

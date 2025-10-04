@@ -23,7 +23,6 @@ interface DashboardSidebarProps {
 
 const userNavItems = [
   { href: "/user/dashboard", label: "Dashboard", icon: BarChart3 },
-  { href: "/user/profile", label: "Profile", icon: User },
   { href: "/user/documents", label: "Documents", icon: FileText },
   { href: "/user/history", label: "History", icon: History },
   { href: "/user/settings", label: "Settings", icon: Settings },
