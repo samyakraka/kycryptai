@@ -13,7 +13,6 @@ import {
   AlertTriangle,
   BarChart3,
   CreditCard,
-  FileCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +30,6 @@ const userNavItems = [
 const institutionNavItems = [
   { href: "/institution/dashboard", label: "Dashboard", icon: BarChart3 },
   { href: "/institution/profile", label: "Profile", icon: Building2 },
-  { href: "/institution/validations", label: "Validations", icon: FileCheck },
   { href: "/institution/billing", label: "Billing", icon: CreditCard },
   { href: "/institution/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/institution/settings", label: "Settings", icon: Settings },

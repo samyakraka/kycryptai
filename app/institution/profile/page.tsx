@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import {
@@ -14,7 +14,13 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useMemo, useState } from "react";
 import { db } from "@/lib/firebase";
-import { doc, onSnapshot, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import {
+  doc,
+  onSnapshot,
+  setDoc,
+  getDoc,
+  serverTimestamp,
+} from "firebase/firestore";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
   Building2,
@@ -33,7 +39,9 @@ export default function InstitutionProfilePage() {
   const [profile, setProfile] = useState<any | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [editingVerification, setEditingVerification] = useState<string | null>(null);
+  const [editingVerification, setEditingVerification] = useState<string | null>(
+    null
+  );
 
   // Realtime subscription to institution profile
   useEffect(() => {
@@ -67,7 +75,10 @@ export default function InstitutionProfilePage() {
       setProfile({
         ...defaults,
         ...data,
-        verifications: { ...defaults.verifications, ...(data?.verifications || {}) },
+        verifications: {
+          ...defaults.verifications,
+          ...(data?.verifications || {}),
+        },
       });
     });
     return () => unsub();
@@ -75,11 +86,22 @@ export default function InstitutionProfilePage() {
 
   const verifiedBadge = useMemo(() => {
     const v = profile?.verifications;
-    const isVerified = v && v.companyId && v.name && v.gstNumber && v.linkedinUrl && v.companyWebsite && v.tax_id;
+    const isVerified =
+      v &&
+      v.companyId &&
+      v.name &&
+      v.gstNumber &&
+      v.linkedinUrl &&
+      v.companyWebsite &&
+      v.tax_id;
     return (
       <Badge
         variant="default"
-        className={isVerified ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"}
+        className={
+          isVerified
+            ? "bg-green-500/10 text-green-500 border-green-500/20"
+            : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+        }
       >
         <CheckCircle2 className="h-3 w-3 mr-1" />
         {isVerified ? "Verified Institution" : "Unverified"}
@@ -95,12 +117,19 @@ export default function InstitutionProfilePage() {
       const ref = doc(db, "institutions", user.uid);
       const originalData = await getDoc(ref);
       const originalProfile = originalData.data() || {};
-      
+
       // Check which verification fields have changed and reset their verification status
       const updatedVerifications = { ...profile.verifications };
-      const verificationFields = ['companyId', 'name', 'gstNumber', 'linkedinUrl', 'companyWebsite', 'tax_id'];
-      
-      verificationFields.forEach(field => {
+      const verificationFields = [
+        "companyId",
+        "name",
+        "gstNumber",
+        "linkedinUrl",
+        "companyWebsite",
+        "tax_id",
+      ];
+
+      verificationFields.forEach((field) => {
         const currentValue = profile[field] || "";
         const originalValue = originalProfile[field] || "";
         if (currentValue !== originalValue) {
@@ -108,7 +137,7 @@ export default function InstitutionProfilePage() {
           console.log(`${field} changed, resetting verification status`);
         }
       });
-      
+
       await setDoc(
         ref,
         {
@@ -122,60 +151,82 @@ export default function InstitutionProfilePage() {
           phone: profile.phone || "",
           address: profile.address || "",
           companySize: profile.companySize || "",
-          totalValidations: typeof profile.totalValidations === "number" ? profile.totalValidations : 0,
+          totalValidations:
+            typeof profile.totalValidations === "number"
+              ? profile.totalValidations
+              : 0,
           verifications: updatedVerifications,
           updatedAt: serverTimestamp(),
         },
         { merge: true }
       );
-      
+
       // Check and update overall verification status
       await checkAndUpdateVerificationStatus(updatedVerifications);
-      
+
       setEditMode(false);
     } finally {
       setSaving(false);
     }
   };
 
-  const markVerified = async (key: "companyId" | "name" | "gstNumber" | "linkedinUrl" | "companyWebsite" | "tax_id") => {
+  const markVerified = async (
+    key:
+      | "companyId"
+      | "name"
+      | "gstNumber"
+      | "linkedinUrl"
+      | "companyWebsite"
+      | "tax_id"
+  ) => {
     if (!user || !profile?.companyId) {
-      console.error('User or company ID not found')
+      console.error("User or company ID not found");
       return;
     }
-    
+
     try {
       // For company details that need MongoDB verification
-      if (["companyId", "name", "gstNumber", "linkedinUrl", "companyWebsite"].includes(key)) {
+      if (
+        [
+          "companyId",
+          "name",
+          "gstNumber",
+          "linkedinUrl",
+          "companyWebsite",
+        ].includes(key)
+      ) {
         // Prepare form data for the API call - always include company_id
-        const formData = new FormData()
-        formData.append('verification_type', key)
-        formData.append('company_id', profile.companyId) // Always include company ID
-        
+        const formData = new FormData();
+        formData.append("verification_type", key);
+        formData.append("company_id", profile.companyId); // Always include company ID
+
         // Add the specific field value based on the key
-        if (key === 'companyId') {
-          formData.append('company_id', profile.companyId)
-        } else if (key === 'name' && profile?.name) {
-          formData.append('company_name', profile.name)
-        } else if (key === 'gstNumber' && profile?.gstNumber) {
-          formData.append('gst_number', profile.gstNumber)
-        } else if (key === 'linkedinUrl' && profile?.linkedinUrl) {
-          formData.append('linkedin_url', profile.linkedinUrl)
-        } else if (key === 'companyWebsite' && profile?.companyWebsite) {
-          formData.append('company_website', profile.companyWebsite)
+        if (key === "companyId") {
+          formData.append("company_id", profile.companyId);
+        } else if (key === "name" && profile?.name) {
+          formData.append("company_name", profile.name);
+        } else if (key === "gstNumber" && profile?.gstNumber) {
+          formData.append("gst_number", profile.gstNumber);
+        } else if (key === "linkedinUrl" && profile?.linkedinUrl) {
+          formData.append("linkedin_url", profile.linkedinUrl);
+        } else if (key === "companyWebsite" && profile?.companyWebsite) {
+          formData.append("company_website", profile.companyWebsite);
         } else {
-          console.error('No value found for verification key:', key)
-          return
+          console.error("No value found for verification key:", key);
+          return;
         }
-        
+
         // Call the verification API
-        const response = await fetch('http://localhost:8000/api/verify-company', {
-          method: 'POST',
-          body: formData
-        })
-        
-        const result = await response.json()
-        
+        const response = await fetch(
+          "http://localhost:8000/api/verify-company",
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+
+        const result = await response.json();
+
         if (result.verified) {
           // If verification is successful, update Firebase
           const updatedVerifications = {
@@ -183,7 +234,7 @@ export default function InstitutionProfilePage() {
             [key]: true,
             updatedAt: serverTimestamp(),
           };
-          
+
           const ref = doc(db, "institutions", user.uid);
           await setDoc(
             ref,
@@ -193,14 +244,14 @@ export default function InstitutionProfilePage() {
             },
             { merge: true }
           );
-          
+
           // Check and update overall verification status
           await checkAndUpdateVerificationStatus(updatedVerifications);
-          
-          console.log('Verification successful:', result.message)
+
+          console.log("Verification successful:", result.message);
         } else {
-          console.error('Verification failed:', result.message)
-          alert(`Verification failed: ${result.message}`)
+          console.error("Verification failed:", result.message);
+          alert(`Verification failed: ${result.message}`);
         }
       } else {
         // For tax_id, directly update Firebase (no MongoDB verification needed)
@@ -209,7 +260,7 @@ export default function InstitutionProfilePage() {
           [key]: true,
           updatedAt: serverTimestamp(),
         };
-        
+
         const ref = doc(db, "institutions", user.uid);
         await setDoc(
           ref,
@@ -219,15 +270,15 @@ export default function InstitutionProfilePage() {
           },
           { merge: true }
         );
-        
+
         // Check and update overall verification status
         await checkAndUpdateVerificationStatus(updatedVerifications);
-        
-        console.log(`${key} verified successfully`)
+
+        console.log(`${key} verified successfully`);
       }
     } catch (error) {
-      console.error('Error during verification:', error)
-      alert('Error during verification. Please try again.')
+      console.error("Error during verification:", error);
+      alert("Error during verification. Please try again.");
     }
   };
 
@@ -237,19 +288,19 @@ export default function InstitutionProfilePage() {
 
   const handleSaveVerification = async (key: string, value: string) => {
     if (!user || !profile) return;
-    
+
     try {
       // Update the profile with the new value
       const updatedProfile = { ...profile, [key]: value };
       setProfile(updatedProfile);
-      
+
       // Reset verification status for the edited field
       const updatedVerifications = {
         ...profile.verifications,
         [key]: false, // Reset verification status to false
-        updatedAt: serverTimestamp()
+        updatedAt: serverTimestamp(),
       };
-      
+
       // Save to Firebase - update both the field value and reset verification status
       const ref = doc(db, "institutions", user.uid);
       await setDoc(
@@ -261,15 +312,15 @@ export default function InstitutionProfilePage() {
         },
         { merge: true }
       );
-      
+
       // Check and update overall verification status
       await checkAndUpdateVerificationStatus(updatedVerifications);
-      
+
       setEditingVerification(null);
       console.log(`${key} updated successfully and verification status reset`);
     } catch (error) {
-      console.error('Error updating verification field:', error);
-      alert('Error updating field. Please try again.');
+      console.error("Error updating verification field:", error);
+      alert("Error updating field. Please try again.");
     }
   };
 
@@ -279,15 +330,16 @@ export default function InstitutionProfilePage() {
 
   const checkAndUpdateVerificationStatus = async (verifications: any) => {
     if (!user) return;
-    
+
     // Check if all verification fields are true
-    const allVerified = verifications.companyId && 
-                       verifications.name && 
-                       verifications.gstNumber && 
-                       verifications.linkedinUrl && 
-                       verifications.companyWebsite && 
-                       verifications.tax_id;
-    
+    const allVerified =
+      verifications.companyId &&
+      verifications.name &&
+      verifications.gstNumber &&
+      verifications.linkedinUrl &&
+      verifications.companyWebsite &&
+      verifications.tax_id;
+
     // Update is_verified field in Firebase
     const ref = doc(db, "institutions", user.uid);
     await setDoc(
@@ -298,8 +350,12 @@ export default function InstitutionProfilePage() {
       },
       { merge: true }
     );
-    
-    console.log(`Institution verification status updated: ${allVerified ? 'VERIFIED' : 'UNVERIFIED'}`);
+
+    console.log(
+      `Institution verification status updated: ${
+        allVerified ? "VERIFIED" : "UNVERIFIED"
+      }`
+    );
   };
 
   return (
@@ -323,7 +379,10 @@ export default function InstitutionProfilePage() {
                   </div>
                   <div>
                     <CardTitle className="text-2xl">
-                      {profile?.name || profile?.companyId || profile?.instituteId || "Institution"}
+                      {profile?.name ||
+                        profile?.companyId ||
+                        profile?.instituteId ||
+                        "Institution"}
                     </CardTitle>
                     <CardDescription className="flex items-center gap-2 mt-1">
                       {verifiedBadge}
@@ -334,13 +393,21 @@ export default function InstitutionProfilePage() {
                 <div className="flex gap-2">
                   {editMode ? (
                     <>
-                      <Button variant="secondary" onClick={() => setEditMode(false)} disabled={saving}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setEditMode(false)}
+                        disabled={saving}
+                      >
                         Cancel
                       </Button>
-                      <Button onClick={handleSave} disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
+                      <Button onClick={handleSave} disabled={saving}>
+                        {saving ? "Saving..." : "Save"}
+                      </Button>
                     </>
                   ) : (
-                    <Button onClick={() => setEditMode(true)}>Edit Profile</Button>
+                    <Button onClick={() => setEditMode(true)}>
+                      Edit Profile
+                    </Button>
                   )}
                 </div>
               </div>
@@ -352,17 +419,28 @@ export default function InstitutionProfilePage() {
                     <Mail className="h-5 w-5 text-muted-foreground mt-0.5" />
                     <div className="w-full">
                       <p className="text-sm text-muted-foreground">Email</p>
-                      <p className="font-medium break-all">{profile?.email || userData?.email || "—"}</p>
+                      <p className="font-medium break-all">
+                        {profile?.email || userData?.email || "—"}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Building2 className="h-5 w-5 text-muted-foreground mt-0.5" />
                     <div className="w-full">
-                      <p className="text-sm text-muted-foreground">Company Name</p>
+                      <p className="text-sm text-muted-foreground">
+                        Company Name
+                      </p>
                       {editMode ? (
-                        <Input value={profile?.name || ""} onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
+                        <Input
+                          value={profile?.name || ""}
+                          onChange={(e) =>
+                            setProfile({ ...profile, name: e.target.value })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium break-all">{profile?.name || "Not set"}</p>
+                        <p className="font-medium break-all">
+                          {profile?.name || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -371,9 +449,16 @@ export default function InstitutionProfilePage() {
                     <div className="w-full">
                       <p className="text-sm text-muted-foreground">Phone</p>
                       {editMode ? (
-                        <Input value={profile?.phone || ""} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} />
+                        <Input
+                          value={profile?.phone || ""}
+                          onChange={(e) =>
+                            setProfile({ ...profile, phone: e.target.value })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium">{profile?.phone || "Not set"}</p>
+                        <p className="font-medium">
+                          {profile?.phone || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -382,31 +467,65 @@ export default function InstitutionProfilePage() {
                     <div className="w-full">
                       <p className="text-sm text-muted-foreground">Website</p>
                       {editMode ? (
-                        <Input value={profile?.companyWebsite || ""} onChange={(e) => setProfile({ ...profile, companyWebsite: e.target.value })} />
+                        <Input
+                          value={profile?.companyWebsite || ""}
+                          onChange={(e) =>
+                            setProfile({
+                              ...profile,
+                              companyWebsite: e.target.value,
+                            })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium break-all">{profile?.companyWebsite || "Not set"}</p>
+                        <p className="font-medium break-all">
+                          {profile?.companyWebsite || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Building2 className="h-5 w-5 text-muted-foreground mt-0.5" />
                     <div className="w-full">
-                      <p className="text-sm text-muted-foreground">GST Number</p>
+                      <p className="text-sm text-muted-foreground">
+                        GST Number
+                      </p>
                       {editMode ? (
-                        <Input value={profile?.gstNumber || ""} onChange={(e) => setProfile({ ...profile, gstNumber: e.target.value })} />
+                        <Input
+                          value={profile?.gstNumber || ""}
+                          onChange={(e) =>
+                            setProfile({
+                              ...profile,
+                              gstNumber: e.target.value,
+                            })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium break-all">{profile?.gstNumber || "Not set"}</p>
+                        <p className="font-medium break-all">
+                          {profile?.gstNumber || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Globe className="h-5 w-5 text-muted-foreground mt-0.5" />
                     <div className="w-full">
-                      <p className="text-sm text-muted-foreground">LinkedIn URL</p>
+                      <p className="text-sm text-muted-foreground">
+                        LinkedIn URL
+                      </p>
                       {editMode ? (
-                        <Input value={profile?.linkedinUrl || ""} onChange={(e) => setProfile({ ...profile, linkedinUrl: e.target.value })} />
+                        <Input
+                          value={profile?.linkedinUrl || ""}
+                          onChange={(e) =>
+                            setProfile({
+                              ...profile,
+                              linkedinUrl: e.target.value,
+                            })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium break-all">{profile?.linkedinUrl || "Not set"}</p>
+                        <p className="font-medium break-all">
+                          {profile?.linkedinUrl || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -417,20 +536,39 @@ export default function InstitutionProfilePage() {
                     <div className="w-full">
                       <p className="text-sm text-muted-foreground">Address</p>
                       {editMode ? (
-                        <Input value={profile?.address || ""} onChange={(e) => setProfile({ ...profile, address: e.target.value })} />
+                        <Input
+                          value={profile?.address || ""}
+                          onChange={(e) =>
+                            setProfile({ ...profile, address: e.target.value })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium">{profile?.address || "Not set"}</p>
+                        <p className="font-medium">
+                          {profile?.address || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Users className="h-5 w-5 text-muted-foreground mt-0.5" />
                     <div className="w-full">
-                      <p className="text-sm text-muted-foreground">Company Size</p>
+                      <p className="text-sm text-muted-foreground">
+                        Company Size
+                      </p>
                       {editMode ? (
-                        <Input value={profile?.companySize || ""} onChange={(e) => setProfile({ ...profile, companySize: e.target.value })} />
+                        <Input
+                          value={profile?.companySize || ""}
+                          onChange={(e) =>
+                            setProfile({
+                              ...profile,
+                              companySize: e.target.value,
+                            })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium">{profile?.companySize || "Not set"}</p>
+                        <p className="font-medium">
+                          {profile?.companySize || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -439,17 +577,28 @@ export default function InstitutionProfilePage() {
                     <div className="w-full">
                       <p className="text-sm text-muted-foreground">Tax ID</p>
                       {editMode ? (
-                        <Input value={profile?.taxId || ""} onChange={(e) => setProfile({ ...profile, taxId: e.target.value })} />
+                        <Input
+                          value={profile?.taxId || ""}
+                          onChange={(e) =>
+                            setProfile({ ...profile, taxId: e.target.value })
+                          }
+                        />
                       ) : (
-                        <p className="font-medium break-all">{profile?.taxId || "Not set"}</p>
+                        <p className="font-medium break-all">
+                          {profile?.taxId || "Not set"}
+                        </p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
                     <div>
-                      <p className="text-sm text-muted-foreground">Member Since</p>
-                      <p className="font-medium">{profile?.createdAt ? "Onboarded" : "—"}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Member Since
+                      </p>
+                      <p className="font-medium">
+                        {profile?.createdAt ? "Onboarded" : "—"}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -467,14 +616,28 @@ export default function InstitutionProfilePage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {([
-                  { key: "companyId", label: "Company ID", icon: Building2 },
-                  { key: "name", label: "Company Name", icon: Building2 },
-                  { key: "gstNumber", label: "GST Number", icon: Building2 },
-                  { key: "linkedinUrl", label: "LinkedIn Profile", icon: Globe },
-                  { key: "companyWebsite", label: "Company Website", icon: Globe },
-                  { key: "tax_id", label: "Tax ID Verification", icon: Shield },
-                ] as const).map(({ key, label, icon: Icon }) => {
+                {(
+                  [
+                    { key: "companyId", label: "Company ID", icon: Building2 },
+                    { key: "name", label: "Company Name", icon: Building2 },
+                    { key: "gstNumber", label: "GST Number", icon: Building2 },
+                    {
+                      key: "linkedinUrl",
+                      label: "LinkedIn Profile",
+                      icon: Globe,
+                    },
+                    {
+                      key: "companyWebsite",
+                      label: "Company Website",
+                      icon: Globe,
+                    },
+                    {
+                      key: "tax_id",
+                      label: "Tax ID Verification",
+                      icon: Shield,
+                    },
+                  ] as const
+                ).map(({ key, label, icon: Icon }) => {
                   const isVerified = Boolean(profile?.verifications?.[key]);
                   return (
                     <div
@@ -490,14 +653,24 @@ export default function InstitutionProfilePage() {
                           {editingVerification === key ? (
                             <div className="flex items-center gap-2 mt-1">
                               <Input
-                                value={profile?.[key] || ''}
-                                onChange={(e) => setProfile({ ...profile, [key]: e.target.value })}
+                                value={profile?.[key] || ""}
+                                onChange={(e) =>
+                                  setProfile({
+                                    ...profile,
+                                    [key]: e.target.value,
+                                  })
+                                }
                                 className="text-sm"
                                 placeholder={`Enter ${label.toLowerCase()}`}
                               />
                               <Button
                                 size="sm"
-                                onClick={() => handleSaveVerification(key, profile?.[key] || '')}
+                                onClick={() =>
+                                  handleSaveVerification(
+                                    key,
+                                    profile?.[key] || ""
+                                  )
+                                }
                                 className="h-8 px-2"
                               >
                                 Save
@@ -513,12 +686,17 @@ export default function InstitutionProfilePage() {
                             </div>
                           ) : (
                             <p className="text-sm text-muted-foreground break-all">
-                              {key === 'companyId' && (profile?.companyId || 'Not set')}
-                              {key === 'name' && (profile?.name || 'Not set')}
-                              {key === 'gstNumber' && (profile?.gstNumber || 'Not set')}
-                              {key === 'linkedinUrl' && (profile?.linkedinUrl || 'Not set')}
-                              {key === 'companyWebsite' && (profile?.companyWebsite || 'Not set')}
-                              {key === 'tax_id' && (profile?.taxId || 'Not set')}
+                              {key === "companyId" &&
+                                (profile?.companyId || "Not set")}
+                              {key === "name" && (profile?.name || "Not set")}
+                              {key === "gstNumber" &&
+                                (profile?.gstNumber || "Not set")}
+                              {key === "linkedinUrl" &&
+                                (profile?.linkedinUrl || "Not set")}
+                              {key === "companyWebsite" &&
+                                (profile?.companyWebsite || "Not set")}
+                              {key === "tax_id" &&
+                                (profile?.taxId || "Not set")}
                             </p>
                           )}
                         </div>
@@ -532,7 +710,9 @@ export default function InstitutionProfilePage() {
                             Verified
                           </Badge>
                         ) : (
-                          <Button size="sm" onClick={() => markVerified(key)}>Verify</Button>
+                          <Button size="sm" onClick={() => markVerified(key)}>
+                            Verify
+                          </Button>
                         )}
                         {editingVerification !== key && (
                           <Button
@@ -550,55 +730,6 @@ export default function InstitutionProfilePage() {
               </div>
             </CardContent>
           </Card>
-
-          {/* API Usage Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Total Validations
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {editMode ? (
-                  <Input
-                    type="number"
-                    value={typeof profile?.totalValidations === "number" ? profile.totalValidations : 0}
-                    onChange={(e) => setProfile({ ...profile, totalValidations: Number(e.target.value || 0) })}
-                  />
-                ) : (
-                  <p className="text-3xl font-bold">{typeof profile?.totalValidations === "number" ? profile.totalValidations : 0}</p>
-                )}
-                <p className="text-sm text-muted-foreground mt-1">Realtime from database</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Success Rate
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-3xl font-bold">98.4%</p>
-                <p className="text-sm text-green-500 mt-1">
-                  +1.2% from last month
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Avg Response Time
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-3xl font-bold">1.2s</p>
-                <p className="text-sm text-green-500 mt-1">
-                  -0.3s from last month
-                </p>
-              </CardContent>
-            </Card>
-          </div>
         </div>
       </DashboardLayout>
     </ProtectedRoute>
