@@ -12,6 +12,8 @@ export function CompanyValidationCard() {
   const { user } = useAuth() as any
   const [inst, setInst] = useState<any | null>(null)
   const [loading, setLoading] = useState(true)
+  const [verifying, setVerifying] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user) return
@@ -32,6 +34,7 @@ export function CompanyValidationCard() {
 
   const items = [
     { key: "companyId", label: "Company ID", value: companyId, icon: Building2, verified: !!ver.companyId },
+    { key: "name", label: "Company Name", value: inst?.name, icon: Building2, verified: !!ver.name },
     { key: "gstNumber", label: "GST Number", value: gstNumber, icon: Building2, verified: !!ver.gstNumber },
     { key: "linkedinUrl", label: "LinkedIn Profile", value: linkedinUrl, icon: Linkedin, verified: !!ver.linkedinUrl },
     { key: "companyWebsite", label: "Company Website", value: companyWebsite, icon: Globe, verified: !!ver.companyWebsite },
@@ -44,12 +47,66 @@ export function CompanyValidationCard() {
 
   const handleVerify = async (key: string) => {
     if (!user) return
-    const ref = doc(db, "institutions", user.uid)
-    await setDoc(
-      ref,
-      { verifications: { ...(inst?.verifications || {}), [key]: true, updatedAt: serverTimestamp() }, updatedAt: serverTimestamp() },
-      { merge: true }
-    )
+    
+    setVerifying(key)
+    setError(null)
+    
+    try {
+      // Prepare form data for the API call
+      const formData = new FormData()
+      formData.append('verification_type', key)
+      
+      // Always include company ID for verification
+      if (!companyId) {
+        setError('Company ID is required for verification')
+        setVerifying(null)
+        return
+      }
+      formData.append('company_id', companyId)
+      
+      // Add the specific field value based on the key
+      if (key === 'companyId') {
+        formData.append('company_id', companyId)
+      } else if (key === 'name' && inst?.name) {
+        formData.append('company_name', inst.name)
+      } else if (key === 'gstNumber' && gstNumber) {
+        formData.append('gst_number', gstNumber)
+      } else if (key === 'linkedinUrl' && linkedinUrl) {
+        formData.append('linkedin_url', linkedinUrl)
+      } else if (key === 'companyWebsite' && companyWebsite) {
+        formData.append('company_website', companyWebsite)
+      } else {
+        setError('No value found for verification')
+        setVerifying(null)
+        return
+      }
+      
+      // Call the verification API
+      const response = await fetch('http://localhost:8000/api/verify-company', {
+        method: 'POST',
+        body: formData
+      })
+      
+      const result = await response.json()
+      
+      if (result.verified) {
+        // If verification is successful, update Firebase
+        const ref = doc(db, "institutions", user.uid)
+        await setDoc(
+          ref,
+          { verifications: { ...(inst?.verifications || {}), [key]: true, updatedAt: serverTimestamp() }, updatedAt: serverTimestamp() },
+          { merge: true }
+        )
+        console.log('Verification successful:', result.message)
+      } else {
+        setError(result.message || 'Verification failed')
+      }
+    } catch (error) {
+      console.error('Error during verification:', error)
+      setError('Network error during verification')
+    } finally {
+      setVerifying(null)
+    }
   }
 
   return (
@@ -61,6 +118,12 @@ export function CompanyValidationCard() {
           {overallVerified ? "Verified" : "Partial"}
         </Badge>
       </div>
+
+      {error && (
+        <div className="mb-4 p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
 
       <div className="space-y-4">
         {loading ? (
@@ -90,9 +153,10 @@ export function CompanyValidationCard() {
                 ) : (
                   <button
                     onClick={() => handleVerify(item.key)}
-                    className="px-3 py-1 rounded-md border border-border text-sm hover:bg-secondary"
+                    disabled={verifying === item.key}
+                    className="px-3 py-1 rounded-md border border-border text-sm hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Verify
+                    {verifying === item.key ? 'Verifying...' : 'Verify'}
                   </button>
                 )}
               </div>

@@ -51,7 +51,7 @@ export default function InstitutionSettingsPage() {
     const unsub = onSnapshot(ref, (snap) => {
       const data = snap.data() || {};
       setCompany({
-        companyName: data.companyName || data.companyId || data.instituteId || "",
+        companyName: data.name || data.companyId || data.instituteId || "",
         industry: data.industry || "",
         companySize: data.companySize || "",
         companyWebsite: data.companyWebsite || "",
