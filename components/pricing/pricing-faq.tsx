@@ -34,7 +34,7 @@ const faqs = [
   {
     question: "Are there any volume discounts?",
     answer:
-      "Our pricing is already optimized for all volumes. At ₹2.5 per verification, you get enterprise-grade AI verification, fraud detection, and blockchain audit trails without needing to negotiate volume pricing.",
+      "Our pricing is already optimized for all volumes. At ₹2.5 per verification, you get enterprise-grade AI verification, fraud detection, and comprehensive audit trails without needing to negotiate volume pricing.",
   },
   {
     question: "What happens if a verification fails?",

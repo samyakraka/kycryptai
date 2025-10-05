@@ -1,16 +1,22 @@
-import { Navbar } from "@/components/navbar"
-import { Footer } from "@/components/footer"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, ArrowRight } from "lucide-react"
-import Link from "next/link"
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, Clock, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function BlogPage() {
   const posts = [
     {
-      title: "The Future of KYC: AI and Blockchain Integration",
+      title: "The Future of KYC: Advanced AI Technology",
       excerpt:
-        "Explore how artificial intelligence and blockchain technology are revolutionizing identity verification and fraud detection in the financial sector.",
+        "Explore how artificial intelligence is revolutionizing identity verification and fraud detection in the financial sector.",
       category: "Technology",
       date: "Jan 22, 2025",
       readTime: "5 min read",
@@ -61,9 +67,17 @@ export default function BlogPage() {
       readTime: "6 min read",
       image: "/legal-compliance-documents.jpg",
     },
-  ]
+  ];
 
-  const categories = ["All", "Technology", "Guide", "Education", "Security", "Developer", "Compliance"]
+  const categories = [
+    "All",
+    "Technology",
+    "Guide",
+    "Education",
+    "Security",
+    "Developer",
+    "Compliance",
+  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -73,7 +87,9 @@ export default function BlogPage() {
         <div className="max-w-6xl mx-auto space-y-12">
           {/* Header */}
           <div className="text-center space-y-4">
-            <h1 className="text-5xl font-bold text-balance">Blog & Resources</h1>
+            <h1 className="text-5xl font-bold text-balance">
+              Blog & Resources
+            </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Insights, guides, and updates from the KYCryptAI team
             </p>
@@ -103,9 +119,15 @@ export default function BlogPage() {
                 />
               </div>
               <CardHeader className="flex flex-col justify-center">
-                <Badge className="w-fit mb-2 bg-primary/20 text-primary border-primary/30">Featured</Badge>
-                <CardTitle className="text-3xl mb-4">{posts[0].title}</CardTitle>
-                <CardDescription className="text-base mb-4">{posts[0].excerpt}</CardDescription>
+                <Badge className="w-fit mb-2 bg-primary/20 text-primary border-primary/30">
+                  Featured
+                </Badge>
+                <CardTitle className="text-3xl mb-4">
+                  {posts[0].title}
+                </CardTitle>
+                <CardDescription className="text-base mb-4">
+                  {posts[0].excerpt}
+                </CardDescription>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                   <span className="flex items-center gap-1">
                     <Calendar className="h-4 w-4" />
@@ -116,7 +138,10 @@ export default function BlogPage() {
                     {posts[0].readTime}
                   </span>
                 </div>
-                <Link href="#" className="text-primary hover:underline flex items-center gap-2 font-medium">
+                <Link
+                  href="#"
+                  className="text-primary hover:underline flex items-center gap-2 font-medium"
+                >
                   Read More <ArrowRight className="h-4 w-4" />
                 </Link>
               </CardHeader>
@@ -139,8 +164,12 @@ export default function BlogPage() {
                     <Badge variant="outline" className="w-fit mb-2">
                       {post.category}
                     </Badge>
-                    <CardTitle className="text-xl line-clamp-2">{post.title}</CardTitle>
-                    <CardDescription className="line-clamp-3">{post.excerpt}</CardDescription>
+                    <CardTitle className="text-xl line-clamp-2">
+                      {post.title}
+                    </CardTitle>
+                    <CardDescription className="line-clamp-3">
+                      {post.excerpt}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -162,8 +191,13 @@ export default function BlogPage() {
           {/* Newsletter */}
           <Card className="border-border bg-gradient-to-br from-primary/10 to-primary/5 backdrop-blur">
             <CardHeader className="text-center">
-              <CardTitle className="text-2xl">Subscribe to Our Newsletter</CardTitle>
-              <CardDescription>Get the latest updates, guides, and insights delivered to your inbox</CardDescription>
+              <CardTitle className="text-2xl">
+                Subscribe to Our Newsletter
+              </CardTitle>
+              <CardDescription>
+                Get the latest updates, guides, and insights delivered to your
+                inbox
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex gap-2 max-w-md mx-auto">
@@ -183,5 +217,5 @@ export default function BlogPage() {
 
       <Footer />
     </div>
-  )
+  );
 }

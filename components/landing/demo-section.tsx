@@ -152,7 +152,7 @@ export function DemoSection() {
                           Confidence Score: 98.5%
                         </p>
                         <p className="text-muted-foreground text-sm">
-                          🔗 Blockchain Record Created
+                          🔗 Verification Record Created
                         </p>
                       </>
                     )}

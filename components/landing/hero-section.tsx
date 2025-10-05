@@ -20,7 +20,7 @@ export function HeroSection() {
         <div className="max-w-4xl mx-auto text-center space-y-8 animate-slide-up">
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-balance">
             Reinventing KYC with{" "}
-            <span className="text-primary">AI, Blockchain & Consent-First</span>{" "}
+            <span className="text-primary">AI-ML, API-First & Consent-Based</span>{" "}
             Verification
           </h1>
 

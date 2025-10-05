@@ -22,8 +22,8 @@ export function TechnologySection() {
                 </div>
               </div>
 
-              <h2 className="text-4xl md:text-5xl font-bold">
-                Powered by <span className="text-primary">Blockchain + AI</span>
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                Powered by <span className="text-primary">Advanced AI</span>
               </h2>
 
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto">

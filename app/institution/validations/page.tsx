@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { ProtectedRoute } from "@/components/protected-route";
@@ -40,17 +40,31 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useMemo, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+} from "firebase/firestore";
 
 export default function InstitutionValidationsPage() {
   const { user } = useAuth() as any;
   const [validations, setValidations] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>({ total: 0, approved: 0, pending: 0, rejected: 0 });
+  const [stats, setStats] = useState<any>({
+    total: 0,
+    approved: 0,
+    pending: 0,
+    rejected: 0,
+  });
 
   useEffect(() => {
     if (!user) return;
     const base = doc(db, "institutions", user.uid);
-    const q = query(collection(base, "validations"), orderBy("createdAt", "desc"));
+    const q = query(
+      collection(base, "validations"),
+      orderBy("createdAt", "desc")
+    );
     const unsubList = onSnapshot(q, (snap) => {
       const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       setValidations(rows);
@@ -159,7 +173,9 @@ export default function InstitutionValidationsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-green-500">{stats.approved}</p>
+                <p className="text-2xl font-bold text-green-500">
+                  {stats.approved}
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -169,7 +185,9 @@ export default function InstitutionValidationsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-yellow-500">{stats.pending}</p>
+                <p className="text-2xl font-bold text-yellow-500">
+                  {stats.pending}
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -179,7 +197,9 @@ export default function InstitutionValidationsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-bold text-red-500">{stats.rejected}</p>
+                <p className="text-2xl font-bold text-red-500">
+                  {stats.rejected}
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -238,14 +258,17 @@ export default function InstitutionValidationsPage() {
                       <TableHead>Status</TableHead>
                       <TableHead>Confidence</TableHead>
                       <TableHead>Date</TableHead>
-                      <TableHead>Blockchain</TableHead>
+
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {validations.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center text-sm text-muted-foreground">
+                        <TableCell
+                          colSpan={7}
+                          className="text-center text-sm text-muted-foreground"
+                        >
                           No validations yet.
                         </TableCell>
                       </TableRow>
@@ -272,11 +295,15 @@ export default function InstitutionValidationsPage() {
                           </span>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {(validation.createdAt?.toDate?.() || validation.date || "").toString().slice(0, 21)}
+                          {(
+                            validation.createdAt?.toDate?.() ||
+                            validation.date ||
+                            ""
+                          )
+                            .toString()
+                            .slice(0, 21)}
                         </TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
-                          {validation.blockchain || "—"}
-                        </TableCell>
+
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm">
                             <Eye className="h-4 w-4" />

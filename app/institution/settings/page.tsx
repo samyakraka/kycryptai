@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { Badge } from "@/components/ui/badge";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
@@ -19,8 +19,22 @@ import { Building2, Key, Webhook, Shield, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { doc, onSnapshot, setDoc, serverTimestamp, deleteField, updateDoc } from "firebase/firestore";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  doc,
+  onSnapshot,
+  setDoc,
+  serverTimestamp,
+  deleteField,
+  updateDoc,
+} from "firebase/firestore";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function InstitutionSettingsPage() {
   const { user } = useAuth() as any;
@@ -33,7 +47,7 @@ export default function InstitutionSettingsPage() {
   });
   const [verificationPrefs, setVerificationPrefs] = useState<any>({
     autoApproveLowRisk: true,
-    blockchainAuditTrail: true,
+    auditTrail: true,
     realtimeAlerts: true,
   });
   const [saving, setSaving] = useState(false);
@@ -58,18 +72,26 @@ export default function InstitutionSettingsPage() {
         address: data.address || "",
       });
       setVerificationPrefs({
-        autoApproveLowRisk: data?.settings?.verification?.autoApproveLowRisk ?? true,
-        blockchainAuditTrail: data?.settings?.verification?.blockchainAuditTrail ?? true,
+        autoApproveLowRisk:
+          data?.settings?.verification?.autoApproveLowRisk ?? true,
+        auditTrail: data?.settings?.verification?.auditTrail ?? true,
         realtimeAlerts: data?.settings?.verification?.realtimeAlerts ?? true,
       });
       setApiKey(data?.apiKey?.key || null);
       // read map-based keys as well
       const map = data?.apiKeysIndex || {};
-      const mapped = Object.keys(map).map((name) => ({ id: `map:${name}` , name, key: map[name], createdAt: null }));
+      const mapped = Object.keys(map).map((name) => ({
+        id: `map:${name}`,
+        name,
+        key: map[name],
+        createdAt: null,
+      }));
       setApiKeysIndex(mapped);
     });
     // Only store under the institution document (map)
-    return () => { unsub(); };
+    return () => {
+      unsub();
+    };
   }, [user]);
 
   const handleSaveCompany = async () => {
@@ -108,7 +130,7 @@ export default function InstitutionSettingsPage() {
         settings: {
           verification: {
             autoApproveLowRisk: !!verificationPrefs.autoApproveLowRisk,
-            blockchainAuditTrail: !!verificationPrefs.blockchainAuditTrail,
+            auditTrail: !!verificationPrefs.auditTrail,
             realtimeAlerts: !!verificationPrefs.realtimeAlerts,
           },
         },
@@ -163,7 +185,12 @@ export default function InstitutionSettingsPage() {
                     <Input
                       id="companyName"
                       value={company.companyName}
-                      onChange={(e) => setCompany((c: any) => ({ ...c, companyName: e.target.value }))}
+                      onChange={(e) =>
+                        setCompany((c: any) => ({
+                          ...c,
+                          companyName: e.target.value,
+                        }))
+                      }
                     />
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -172,7 +199,12 @@ export default function InstitutionSettingsPage() {
                       <Input
                         id="industry"
                         value={company.industry}
-                        onChange={(e) => setCompany((c: any) => ({ ...c, industry: e.target.value }))}
+                        onChange={(e) =>
+                          setCompany((c: any) => ({
+                            ...c,
+                            industry: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                     <div className="space-y-2">
@@ -180,7 +212,12 @@ export default function InstitutionSettingsPage() {
                       <Input
                         id="size"
                         value={company.companySize}
-                        onChange={(e) => setCompany((c: any) => ({ ...c, companySize: e.target.value }))}
+                        onChange={(e) =>
+                          setCompany((c: any) => ({
+                            ...c,
+                            companySize: e.target.value,
+                          }))
+                        }
                       />
                     </div>
                   </div>
@@ -190,7 +227,12 @@ export default function InstitutionSettingsPage() {
                       id="website"
                       type="url"
                       value={company.companyWebsite}
-                      onChange={(e) => setCompany((c: any) => ({ ...c, companyWebsite: e.target.value }))}
+                      onChange={(e) =>
+                        setCompany((c: any) => ({
+                          ...c,
+                          companyWebsite: e.target.value,
+                        }))
+                      }
                     />
                   </div>
                   <div className="space-y-2">
@@ -198,10 +240,19 @@ export default function InstitutionSettingsPage() {
                     <Input
                       id="address"
                       value={company.address}
-                      onChange={(e) => setCompany((c: any) => ({ ...c, address: e.target.value }))}
+                      onChange={(e) =>
+                        setCompany((c: any) => ({
+                          ...c,
+                          address: e.target.value,
+                        }))
+                      }
                     />
                   </div>
-                  <Button className="bg-primary hover:bg-primary/90" onClick={handleSaveCompany} disabled={saving}>
+                  <Button
+                    className="bg-primary hover:bg-primary/90"
+                    onClick={handleSaveCompany}
+                    disabled={saving}
+                  >
                     {saving ? "Saving..." : "Save Changes"}
                   </Button>
                 </CardContent>
@@ -222,24 +273,35 @@ export default function InstitutionSettingsPage() {
                     <div className="space-y-1">
                       <p className="font-medium">Auto-approve Low Risk</p>
                       <p className="text-sm text-muted-foreground">
-                        Automatically approve documents with confidence {">"} 95%
+                        Automatically approve documents with confidence {">"}{" "}
+                        95%
                       </p>
                     </div>
                     <Switch
                       checked={!!verificationPrefs.autoApproveLowRisk}
-                      onCheckedChange={(v) => setVerificationPrefs((p: any) => ({ ...p, autoApproveLowRisk: v }))}
+                      onCheckedChange={(v) =>
+                        setVerificationPrefs((p: any) => ({
+                          ...p,
+                          autoApproveLowRisk: v,
+                        }))
+                      }
                     />
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
-                      <p className="font-medium">Blockchain Audit Trail</p>
+                      <p className="font-medium">Audit Trail</p>
                       <p className="text-sm text-muted-foreground">
-                        Store verification records on blockchain
+                        Maintain comprehensive verification records
                       </p>
                     </div>
                     <Switch
-                      checked={!!verificationPrefs.blockchainAuditTrail}
-                      onCheckedChange={(v) => setVerificationPrefs((p: any) => ({ ...p, blockchainAuditTrail: v }))}
+                      checked={!!verificationPrefs.auditTrail}
+                      onCheckedChange={(v) =>
+                        setVerificationPrefs((p: any) => ({
+                          ...p,
+                          auditTrail: v,
+                        }))
+                      }
                     />
                   </div>
                   <div className="flex items-center justify-between">
@@ -251,11 +313,18 @@ export default function InstitutionSettingsPage() {
                     </div>
                     <Switch
                       checked={!!verificationPrefs.realtimeAlerts}
-                      onCheckedChange={(v) => setVerificationPrefs((p: any) => ({ ...p, realtimeAlerts: v }))}
+                      onCheckedChange={(v) =>
+                        setVerificationPrefs((p: any) => ({
+                          ...p,
+                          realtimeAlerts: v,
+                        }))
+                      }
                     />
                   </div>
                   <div className="flex justify-end">
-                    <Button variant="outline" onClick={handleSaveVerification}>Save Preferences</Button>
+                    <Button variant="outline" onClick={handleSaveVerification}>
+                      Save Preferences
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -280,7 +349,9 @@ export default function InstitutionSettingsPage() {
                           </p>
                         </div>
                         {apiKey ? (
-                          <Badge className="bg-green-500/10 text-green-500 border-green-500/20">Active</Badge>
+                          <Badge className="bg-green-500/10 text-green-500 border-green-500/20">
+                            Active
+                          </Badge>
                         ) : (
                           <Badge variant="outline">None</Badge>
                         )}
@@ -304,7 +375,10 @@ export default function InstitutionSettingsPage() {
                                 const ref = doc(db, "institutions", user.uid);
                                 await setDoc(
                                   ref,
-                                  { apiKey: deleteField(), updatedAt: serverTimestamp() },
+                                  {
+                                    apiKey: deleteField(),
+                                    updatedAt: serverTimestamp(),
+                                  },
                                   { merge: true }
                                 );
                               } finally {
@@ -322,28 +396,63 @@ export default function InstitutionSettingsPage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-medium">Additional Keys</p>
-                          <p className="text-sm text-muted-foreground">Use multiple keys for different environments</p>
+                          <p className="text-sm text-muted-foreground">
+                            Use multiple keys for different environments
+                          </p>
                         </div>
                         <Badge variant="outline">{apiKeysIndex.length}</Badge>
                       </div>
                       <div className="space-y-2">
                         {apiKeysIndex.length === 0 && (
-                          <p className="text-sm text-muted-foreground">No additional keys yet.</p>
+                          <p className="text-sm text-muted-foreground">
+                            No additional keys yet.
+                          </p>
                         )}
                         {apiKeysIndex.map((k) => (
-                          <div key={k.id} className="flex items-center justify-between p-2 border border-border rounded">
+                          <div
+                            key={k.id}
+                            className="flex items-center justify-between p-2 border border-border rounded"
+                          >
                             <div className="min-w-0">
-                              <p className="font-medium truncate">{k.name || "Unnamed Key"}</p>
-                              <p className="text-xs text-muted-foreground font-mono truncate">kycrypt_{k.key}</p>
+                              <p className="font-medium truncate">
+                                {k.name || "Unnamed Key"}
+                              </p>
+                              <p className="text-xs text-muted-foreground font-mono truncate">
+                                kycrypt_{k.key}
+                              </p>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Button variant="outline" size="sm" onClick={() => navigator.clipboard.writeText(`kycrypt_${k.key}`)}>Copy</Button>
-                              <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => {
-                                if (!user) return;
-                                const parent = doc(db, "institutions", user.uid);
-                                const name = String(k.id).slice(4);
-                                await updateDoc(parent, { [`apiKeysIndex.${name}`]: deleteField(), updatedAt: serverTimestamp() } as any)
-                              }}>Revoke</Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                  navigator.clipboard.writeText(
+                                    `kycrypt_${k.key}`
+                                  )
+                                }
+                              >
+                                Copy
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive"
+                                onClick={async () => {
+                                  if (!user) return;
+                                  const parent = doc(
+                                    db,
+                                    "institutions",
+                                    user.uid
+                                  );
+                                  const name = String(k.id).slice(4);
+                                  await updateDoc(parent, {
+                                    [`apiKeysIndex.${name}`]: deleteField(),
+                                    updatedAt: serverTimestamp(),
+                                  } as any);
+                                }}
+                              >
+                                Revoke
+                              </Button>
                             </div>
                           </div>
                         ))}
@@ -364,27 +473,48 @@ export default function InstitutionSettingsPage() {
                       </DialogHeader>
                       <div className="space-y-2">
                         <Label htmlFor="apiKeyName">Key Name</Label>
-                        <Input id="apiKeyName" placeholder="e.g. Production, Staging" value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} />
+                        <Input
+                          id="apiKeyName"
+                          placeholder="e.g. Production, Staging"
+                          value={newKeyName}
+                          onChange={(e) => setNewKeyName(e.target.value)}
+                        />
                       </div>
                       <DialogFooter>
-                        <Button variant="secondary" onClick={() => setNewKeyOpen(false)}>Cancel</Button>
-                        <Button disabled={apiSaving || newKeyName.trim() === ""} onClick={async () => {
-                          if (!user || newKeyName.trim() === "") return;
-                          setApiSaving(true);
-                          try {
-                            const ascii = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-                            let key = "";
-                            for (let i = 0; i < 12; i++) {
-                              key += ascii.charAt(Math.floor(Math.random() * ascii.length));
+                        <Button
+                          variant="secondary"
+                          onClick={() => setNewKeyOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          disabled={apiSaving || newKeyName.trim() === ""}
+                          onClick={async () => {
+                            if (!user || newKeyName.trim() === "") return;
+                            setApiSaving(true);
+                            try {
+                              const ascii =
+                                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+                              let key = "";
+                              for (let i = 0; i < 12; i++) {
+                                key += ascii.charAt(
+                                  Math.floor(Math.random() * ascii.length)
+                                );
+                              }
+                              const parent = doc(db, "institutions", user.uid);
+                              await updateDoc(parent, {
+                                [`apiKeysIndex.${newKeyName.trim()}`]: key,
+                                updatedAt: serverTimestamp(),
+                              } as any);
+                              setNewKeyName("");
+                              setNewKeyOpen(false);
+                            } finally {
+                              setApiSaving(false);
                             }
-                        const parent = doc(db, "institutions", user.uid);
-                        await updateDoc(parent, { [`apiKeysIndex.${newKeyName.trim()}`]: key, updatedAt: serverTimestamp() } as any);
-                            setNewKeyName("");
-                            setNewKeyOpen(false);
-                          } finally {
-                            setApiSaving(false);
-                          }
-                        }}>Create</Button>
+                          }}
+                        >
+                          Create
+                        </Button>
                       </DialogFooter>
                     </DialogContent>
                   </Dialog>

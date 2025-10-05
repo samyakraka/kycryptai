@@ -66,7 +66,7 @@ export function PricingCards() {
               {[
                 "AI-powered verification",
                 "Real-time fraud detection",
-                "Blockchain audit trail",
+                "Comprehensive audit trail",
                 "99.8% accuracy guarantee",
                 "Instant processing",
                 "24/7 API access",

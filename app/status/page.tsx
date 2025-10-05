@@ -1,18 +1,24 @@
-import { Navbar } from "@/components/navbar"
-import { Footer } from "@/components/footer"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { CheckCircle, AlertTriangle, Clock } from "lucide-react"
+import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, AlertTriangle, Clock } from "lucide-react";
 
 export default function StatusPage() {
   const services = [
     { name: "API", status: "operational", uptime: "99.99%" },
     { name: "Document Verification", status: "operational", uptime: "99.98%" },
-    { name: "Blockchain Audit Trail", status: "operational", uptime: "99.97%" },
+    { name: "Audit Trail System", status: "operational", uptime: "99.97%" },
     { name: "Fraud Detection AI", status: "operational", uptime: "99.99%" },
     { name: "Webhooks", status: "operational", uptime: "99.96%" },
     { name: "Dashboard", status: "operational", uptime: "99.99%" },
-  ]
+  ];
 
   const incidents = [
     {
@@ -27,33 +33,34 @@ export default function StatusPage() {
       date: "Jan 15, 2025",
       title: "Scheduled Maintenance",
       status: "completed",
-      description: "Scheduled maintenance to upgrade database infrastructure. All services remained available.",
+      description:
+        "Scheduled maintenance to upgrade database infrastructure. All services remained available.",
       duration: "2 hours",
     },
-  ]
+  ];
 
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "operational":
-        return <CheckCircle className="h-5 w-5 text-green-500" />
+        return <CheckCircle className="h-5 w-5 text-green-500" />;
       case "degraded":
-        return <AlertTriangle className="h-5 w-5 text-yellow-500" />
+        return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
       default:
-        return <Clock className="h-5 w-5 text-muted-foreground" />
+        return <Clock className="h-5 w-5 text-muted-foreground" />;
     }
-  }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case "operational":
-        return "bg-green-500/10 text-green-500 border-green-500/20"
+        return "bg-green-500/10 text-green-500 border-green-500/20";
       case "resolved":
       case "completed":
-        return "bg-blue-500/10 text-blue-500 border-blue-500/20"
+        return "bg-blue-500/10 text-blue-500 border-blue-500/20";
       default:
-        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -68,14 +75,18 @@ export default function StatusPage() {
               All Systems Operational
             </Badge>
             <h1 className="text-5xl font-bold text-balance">System Status</h1>
-            <p className="text-xl text-muted-foreground">Real-time status of KYCryptAI services</p>
+            <p className="text-xl text-muted-foreground">
+              Real-time status of KYCryptAI services
+            </p>
           </div>
 
           {/* Current Status */}
           <Card className="border-border bg-card/50 backdrop-blur">
             <CardHeader>
               <CardTitle>Current Status</CardTitle>
-              <CardDescription>All services are running smoothly</CardDescription>
+              <CardDescription>
+                All services are running smoothly
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -89,8 +100,13 @@ export default function StatusPage() {
                       <span className="font-medium">{service.name}</span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="text-sm text-muted-foreground">{service.uptime} uptime</span>
-                      <Badge variant="outline" className={getStatusColor(service.status)}>
+                      <span className="text-sm text-muted-foreground">
+                        {service.uptime} uptime
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={getStatusColor(service.status)}
+                      >
                         Operational
                       </Badge>
                     </div>
@@ -104,19 +120,27 @@ export default function StatusPage() {
           <Card className="border-border bg-card/50 backdrop-blur">
             <CardHeader>
               <CardTitle>30-Day Uptime</CardTitle>
-              <CardDescription>Average uptime across all services</CardDescription>
+              <CardDescription>
+                Average uptime across all services
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-4xl font-bold">99.98%</span>
-                  <Badge className="bg-green-500/10 text-green-500 border-green-500/20">Excellent</Badge>
+                  <Badge className="bg-green-500/10 text-green-500 border-green-500/20">
+                    Excellent
+                  </Badge>
                 </div>
                 <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-green-500" style={{ width: "99.98%" }} />
+                  <div
+                    className="h-full bg-green-500"
+                    style={{ width: "99.98%" }}
+                  />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Our services have been operational 99.98% of the time over the last 30 days
+                  Our services have been operational 99.98% of the time over the
+                  last 30 days
                 </p>
               </div>
             </CardContent>
@@ -126,23 +150,37 @@ export default function StatusPage() {
           <Card className="border-border bg-card/50 backdrop-blur">
             <CardHeader>
               <CardTitle>Incident History</CardTitle>
-              <CardDescription>Recent incidents and maintenance</CardDescription>
+              <CardDescription>
+                Recent incidents and maintenance
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {incidents.map((incident, i) => (
-                  <div key={i} className="p-4 border border-border rounded-lg space-y-2">
+                  <div
+                    key={i}
+                    className="p-4 border border-border rounded-lg space-y-2"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <Badge variant="outline" className={getStatusColor(incident.status)}>
+                        <Badge
+                          variant="outline"
+                          className={getStatusColor(incident.status)}
+                        >
                           {incident.status}
                         </Badge>
                         <span className="font-medium">{incident.title}</span>
                       </div>
-                      <span className="text-sm text-muted-foreground">{incident.date}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {incident.date}
+                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground">{incident.description}</p>
-                    <p className="text-xs text-muted-foreground">Duration: {incident.duration}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {incident.description}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Duration: {incident.duration}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -153,7 +191,10 @@ export default function StatusPage() {
           <Card className="border-border bg-gradient-to-br from-primary/10 to-primary/5 backdrop-blur">
             <CardHeader>
               <CardTitle>Get Status Updates</CardTitle>
-              <CardDescription>Subscribe to receive notifications about incidents and maintenance</CardDescription>
+              <CardDescription>
+                Subscribe to receive notifications about incidents and
+                maintenance
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex gap-2">
@@ -173,5 +214,5 @@ export default function StatusPage() {
 
       <Footer />
     </div>
-  )
+  );
 }

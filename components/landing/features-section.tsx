@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { Brain, Link2, Shield, RefreshCw, CheckCircle } from "lucide-react";
+import { Brain, FileText, Shield, RefreshCw, CheckCircle } from "lucide-react";
 
 const features = [
   {
@@ -9,10 +9,10 @@ const features = [
       "Advanced AI models detect even subtle document tampering or synthetic forgery patterns.",
   },
   {
-    icon: Link2,
-    title: "Blockchain-Backed Audit Trails",
+    icon: FileText,
+    title: "Comprehensive Audit Trails",
     description:
-      "Immutable verification records stored on blockchain — total transparency and traceability.",
+      "Detailed verification records with complete transparency and traceability.",
   },
   {
     icon: Shield,

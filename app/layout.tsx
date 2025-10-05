@@ -10,7 +10,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "KYCryptAI - AI-Powered KYC Verification",
-  description: "Reinventing KYC with AI & Blockchain Security",
+  description: "Reinventing KYC with AI & Encryption",
   generator: "KYCRYPTAI",
 };
 

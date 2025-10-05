@@ -244,7 +244,7 @@ export default function InstitutionBillingPage() {
                   <p className="text-sm font-medium">Included Features</p>
                   <ul className="text-sm text-muted-foreground space-y-1">
                     <li>✓ AI-powered fraud detection</li>
-                    <li>✓ Blockchain audit trail</li>
+                    <li>✓ Comprehensive audit trail</li>
                     <li>✓ Real-time verification</li>
                     <li>✓ API access</li>
                     <li>✓ Email support</li>

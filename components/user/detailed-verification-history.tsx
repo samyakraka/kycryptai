@@ -347,7 +347,7 @@ export function DetailedVerificationHistory() {
                   {item.uploadDate && (
                     <div className="text-xs text-muted-foreground">
                       <Shield className="h-3 w-3 inline mr-1" />
-                      Blockchain Secured
+                      Cryptographically Secured
                     </div>
                   )}
                 </div>
