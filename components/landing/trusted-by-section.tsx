@@ -1,11 +1,11 @@
 export function TrustedBySection() {
   const companies = [
-    { name: "State Bank of India", logo: "SBI" },
-    { name: "Dream11", logo: "D11" },
-    { name: "HDFC Bank", logo: "HDFC" },
-    { name: "CRED", logo: "CRED" },
+    { name: "TechHire Solutions", logo: "THS" },
+    { name: "TheRojgaar", logo: "TR" },
+    { name: "Delhi University", logo: "DU" },
     { name: "MakeMyTrip", logo: "MMT" },
-    { name: "ICICI Bank", logo: "ICICI" },
+    { name: "Apollo Hospitals", logo: "AH" },
+    { name: "Teach for India", logo: "TFI" },
   ];
 
   return (
