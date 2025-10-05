@@ -1,7 +1,5 @@
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { CompanyValidationCard } from "@/components/institution/company-validation-card";
-import { UsageStatsCard } from "@/components/institution/usage-stats-card";
-import { ReportsPanel } from "@/components/institution/reports-panel";
 import { AnalyticsCharts } from "@/components/institution/analytics-charts";
 import { ProtectedRoute } from "@/components/protected-route";
 
@@ -17,15 +15,9 @@ export default function InstitutionDashboardPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-              <CompanyValidationCard />
-              <AnalyticsCharts />
-            </div>
-            <div className="space-y-6">
-              <UsageStatsCard />
-              <ReportsPanel />
-            </div>
+          <div className="space-y-6">
+            <CompanyValidationCard />
+            <AnalyticsCharts />
           </div>
         </div>
       </DashboardLayout>
