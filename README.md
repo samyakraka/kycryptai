@@ -4,6 +4,8 @@ A Next.js (v14) frontend for KyCrypt AI: a KYC / identity verification dashboard
 
 Repository: https://github.com/samyakraka/kycryptai
 
+Hackathon: This project was built during Hackathon Incuverse 1.0 conducted by KJ Somaiya VidyaVihar, Mumbai. The hackathon involved both pitching and coding.
+
 ## Quick overview
 
 - Framework: Next.js 14 (app directory)
